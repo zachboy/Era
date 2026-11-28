@@ -25,6 +25,20 @@ internal data class ConversationEntity(
     /** 会话最近使用的本地 Model.id；null 表示跟随默认模型。 */
     @ColumnInfo(name = "model_id") val modelId: String? = null,
     @ColumnInfo(name = "is_pinned", defaultValue = "0") val isPinned: Boolean = false,
+    /** era: 所属分类；null 表示未归类（显示在「聊天」页签）。 */
+    @ColumnInfo(name = "category_id") val categoryId: String? = null,
+)
+
+/** era: 会话 → 分类的投影。 */
+internal data class ConversationCategoryAssignment(
+    val id: String,
+    @ColumnInfo(name = "category_id") val categoryId: String,
+)
+
+/** era: 会话创建时间的投影，供侧栏按创建时间排序。 */
+internal data class ConversationCreatedAtRow(
+    val id: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
 )
 
 internal data class ConversationMetadata(
@@ -128,6 +142,7 @@ internal data class ConversationMessageEntity(
     @ColumnInfo(name = "reasoning_tokens") val reasoningTokens: Int? = null,
     @ColumnInfo(name = "cached_tokens") val cachedTokens: Int? = null,
     @ColumnInfo(name = "cache_write_tokens") val cacheWriteTokens: Int? = null,
+    @ColumnInfo(name = "created_at", defaultValue = "0") val createdAt: Long = 0L, // era
     @ColumnInfo(name = "compaction_archive_id") val compactionArchiveId: String? = null,
     @ColumnInfo(name = "step_count") val stepCount: Int? = null,
     @ColumnInfo(name = "llm_ms") val llmMs: Long? = null,

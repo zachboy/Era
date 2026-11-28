@@ -31,3 +31,12 @@
 
 ### era.1 体积修正（同日）
 - 删除 mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher{,_round}.png 共 10 张（minSdk 34，系统只用 anydpi-v26 自适应图标，密度 PNG 实际用不到，3.4.4 属历史遗留）。保留 mipmap-anydpi-v26 两个自适应图标 XML + drawable 前景/背景/单色 + drawable-nodpi/era_brand.png。APK 可省约 62.8 KB，桌面图标视觉不变。
+
+
+## era.2（4.0.0-era.2 / versionCode 2026112802）数据层 DB 30→31
+
+- 新增实体：`ConversationCategoryEntity.kt`（conversation_categories 表）、`UsageRecordEntities.kt`（usage_records 表 + UsageRecordDao），均取自 3.4.4 tag。
+- `ConversationEntity` 增加 `category_id`；`ConversationMessageEntity` 增加 `created_at`（default 0）；新增投影 `ConversationCategoryAssignment`、`ConversationCreatedAtRow`。
+- `EtaDatabase`：version 30→31；entities 增加 UsageRecordEntity/ConversationCategoryEntity；新增 `usageRecordDao()`；新增 `MIGRATION_30_31`（2 个 ALTER + 2 个建表 + 3 个索引）。
+- 迁移等价校验：用 v30 生成建库 SQL 建库 → 执行 30_31 → 与 v31 生成 schema 逐表/列/默认值/索引/外键比对，结果一致。
+- 注：设备当前无旧库（era.1 未启动过），安装 era.2 会直接按 v31 新建；30_31 迁移为升级路径保险。
