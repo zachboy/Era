@@ -35,8 +35,8 @@
 
 ## era.2（4.0.0-era.2 / versionCode 2026112802）数据层 DB 30→31
 
-- 新增实体：`ConversationCategoryEntity.kt`（conversation_categories 表）、`UsageRecordEntities.kt`（usage_records 表 + UsageRecordDao），均取自 3.4.4 tag。
+- 新增实体：`ConversationCategoryEntity.kt`（conversation_categories 表）、`UsageRecordEntities.kt`（usage_records 表 + UsageRecordDao），取自 3.4.4（仅保留仍在用的结构，不搬历史迁移）。
 - `ConversationEntity` 增加 `category_id`；`ConversationMessageEntity` 增加 `created_at`（default 0）；新增投影 `ConversationCategoryAssignment`、`ConversationCreatedAtRow`。
-- `EtaDatabase`：version 30→31；entities 增加 UsageRecordEntity/ConversationCategoryEntity；新增 `usageRecordDao()`；新增 `MIGRATION_30_31`（2 个 ALTER + 2 个建表 + 3 个索引）。
-- 迁移等价校验：用 v30 生成建库 SQL 建库 → 执行 30_31 → 与 v31 生成 schema 逐表/列/默认值/索引/外键比对，结果一致。
-- 注：设备当前无旧库（era.1 未启动过），安装 era.2 会直接按 v31 新建；30_31 迁移为升级路径保险。
+- `EtaDatabase`：version 30→31；entities 增加 UsageRecordEntity/ConversationCategoryEntity；新增 `usageRecordDao()`。
+- **不写 30→31 迁移**：本项目按“全新安装、代码最简”原则，v31 由 Room 直接建库；旧 v30 库若存在会走既有 destructive fallback（清库重建）。以后新增 DB 结构同样不堆历史迁移。
+- 校验：v31 建库 schema 由 Room 生成，编译通过。

@@ -81,7 +81,6 @@ internal abstract class EtaDatabase : RoomDatabase() {
                         MIGRATION_27_28,
                         MIGRATION_28_29,
                         MIGRATION_29_30,
-                        MIGRATION_30_31,
                     )
                     .addCallback(object : Callback() {
                         override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) { createTextChunkCleanup(db) }
@@ -224,43 +223,6 @@ internal abstract class EtaDatabase : RoomDatabase() {
         internal val MIGRATION_29_30 = Migration(29, 30) { database ->
             database.execSQL(
                 "ALTER TABLE scheduled_tasks ADD COLUMN show_running_notification INTEGER NOT NULL DEFAULT 0"
-            )
-        }
-
-        // era: 会话分类 / 用量记录 / 消息创建时间（DB 30→31）
-        internal val MIGRATION_30_31 = Migration(30, 31) { database ->
-            database.execSQL("ALTER TABLE conversations ADD COLUMN category_id TEXT")
-            database.execSQL("ALTER TABLE conversation_messages ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0")
-            database.execSQL(
-                "CREATE TABLE IF NOT EXISTS conversation_categories (" +
-                    "id TEXT PRIMARY KEY NOT NULL, " +
-                    "name TEXT NOT NULL, " +
-                    "sort_order INTEGER NOT NULL, " +
-                    "created_at INTEGER NOT NULL)"
-            )
-            database.execSQL(
-                "CREATE TABLE IF NOT EXISTS usage_records (" +
-                    "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                    "created_at INTEGER NOT NULL, " +
-                    "run_id TEXT NOT NULL, " +
-                    "purpose TEXT NOT NULL, " +
-                    "conversation_id TEXT, " +
-                    "conversation_title TEXT, " +
-                    "model_id TEXT, " +
-                    "model_label TEXT, " +
-                    "input_tokens INTEGER, " +
-                    "output_tokens INTEGER, " +
-                    "cached_tokens INTEGER, " +
-                    "cache_write_tokens INTEGER, " +
-                    "reasoning_tokens INTEGER, " +
-                    "request_count INTEGER, " +
-                    "duration_ms INTEGER)"
-            )
-            database.execSQL("CREATE INDEX IF NOT EXISTS index_usage_records_created_at ON usage_records (created_at)")
-            database.execSQL("CREATE INDEX IF NOT EXISTS index_usage_records_model_id ON usage_records (model_id)")
-            database.execSQL(
-                "CREATE UNIQUE INDEX IF NOT EXISTS index_usage_records_run_id_purpose " +
-                    "ON usage_records (run_id, purpose)"
             )
         }
 
