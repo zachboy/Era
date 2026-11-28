@@ -128,6 +128,7 @@ import io.github.mangi.eta.ui.state.CharacterLibraryViewModel
 import io.github.mangi.eta.ui.state.CommunityCatalogViewModel
 import io.github.mangi.eta.ui.state.ConversationMarkdownExporter
 import io.github.mangi.eta.ui.state.buildToolsState
+import io.github.mangi.eta.ui.screens.usage.UsageStatsScreen
 
 /**
  * Agent App 根组件：持有本地导航栈，并把 Screen actions 交给 [AgentAppState]。
@@ -717,6 +718,10 @@ fun AgentAppRoot(
                     }
                     entry<AppRoute.Workspace>(swipeDismiss = activeSwipeDismiss) {
                         WorkspaceScreen(onBack = ::popRoute)
+                    }
+                    // era: Token usage stats
+                    entry<AppRoute.UsageStats>(swipeDismiss = activeSwipeDismiss) {
+                        UsageStatsScreen(onBack = ::popRoute)
                     }
                     entry<AppRoute.Settings>(swipeDismiss = activeSwipeDismiss) {
                         SettingsScreen(

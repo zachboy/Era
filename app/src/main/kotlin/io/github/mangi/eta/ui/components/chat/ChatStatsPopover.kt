@@ -249,7 +249,7 @@ internal fun ContextUsageStatsPopoverPopup(
         StatsSectionHeader(
             icon = ChatActionIcons.Database,
             title = stringResource(if (stats.hasTokenUsage) R.string.stats_token_usage else R.string.ui_contextual_usage_d12810),
-            value = if (stats.hasTokenUsage) "${formatExactTokenCount(stats.totalTokens)} tok" else null,
+            value = if (stats.hasTokenUsage) "${compactStatTokens(stats.totalTokens)} tok" else null,
         )
         StatsSectionDivider()
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -275,18 +275,18 @@ internal fun ContextUsageStatsPopoverPopup(
                     }
                     StatsDetailRow(
                         label = stringResource(R.string.stats_cache_miss),
-                        value = "${formatExactTokenCount(stats.uncachedInputTokens)} tok",
+                        value = "${compactStatTokens(stats.uncachedInputTokens)} tok",
                     )
                     if (stats.hasCacheWriteTokens || stats.cacheWriteTokens > 0) {
                         StatsDetailRow(
                             label = stringResource(R.string.stats_cache_write),
-                            value = "${formatExactTokenCount(stats.cacheWriteTokens)} tok",
+                            value = "${compactStatTokens(stats.cacheWriteTokens)} tok",
                         )
                     }
                     if (stats.cachedTokens > 0) {
                         StatsDetailRow(
                             label = stringResource(R.string.stats_cache_read),
-                            value = "${formatExactTokenCount(stats.cachedTokens)} tok",
+                            value = "${compactStatTokens(stats.cachedTokens)} tok",
                         )
                     }
                     StatsOutputRow(
@@ -317,7 +317,7 @@ internal fun ContextUsageStatsPopoverPopup(
                     if (stats.compactionCount > 1) {
                         StatsDetailRow(
                             label = stringResource(R.string.stats_compaction_total),
-                            value = "${formatExactTokenCount(stats.compactionPromptTokens + stats.compactionOutputTokens)} tok",
+                            value = "${compactStatTokens(stats.compactionPromptTokens + stats.compactionOutputTokens)} tok",
                         )
                     }
                     stats.lastCompactionPaybackTurns?.let { paybackTurns ->
@@ -358,7 +358,7 @@ internal fun ContextUsageStatsPopoverPopup(
                 if (stats.ttlOrPrefixMissTokens > 5_000) {
                     StatsDetailRow(
                         label = stringResource(R.string.stats_non_incremental_miss),
-                        value = "${formatExactTokenCount(stats.ttlOrPrefixMissTokens)} tok",
+                        value = "${compactStatTokens(stats.ttlOrPrefixMissTokens)} tok",
                     )
                 }
             }
@@ -597,13 +597,13 @@ private fun StatsOutputRow(
         )
         Spacer(Modifier.width(16.dp))
         val reasoningSuffix = if (reasoningTokens > 0) {
-            stringResource(R.string.stats_output_reasoning_suffix, formatExactTokenCount(reasoningTokens))
+            stringResource(R.string.stats_output_reasoning_suffix, compactStatTokens(reasoningTokens))
         } else {
             null
         }
         val text = buildAnnotatedString {
             withStyle(SpanStyle(color = valueColor)) {
-                append("${formatExactTokenCount(outputTokens)} tok")
+                append("${compactStatTokens(outputTokens)} tok")
             }
             if (reasoningSuffix != null) {
                 withStyle(SpanStyle(color = labelColor)) {
@@ -719,3 +719,19 @@ internal fun formatCacheHitPercent(cachedTokens: Int, promptTokens: Int): String
     val oneDecimal = (ratio * 10.0).toInt() / 10.0
     return if (oneDecimal < 100.0) "%.1f".format(Locale.US, oneDecimal) else "99.9"
 }
+
+// era: panel numbers compact (wan/yi), from beta; exact values still via formatExactTokenCount
+private fun compactStatTokens(value: Int): String {
+    val absolute = kotlin.math.abs(value.toLong())
+    fun trimmed(v: Double): String {
+        val t = String.format(java.util.Locale.US, "%.1f", v)
+        return if (t.endsWith(".0")) t.dropLast(2) else t
+    }
+    return when {
+        absolute < 10000L -> formatExactTokenCount(value)
+        absolute < 100000000L -> trimmed(value / 10000.0) + "万"
+        absolute < 1000000000000L -> trimmed(value / 100000000.0) + "亿"
+        else -> trimmed(value / 1000000000000.0) + "万亿"
+    }
+}
+

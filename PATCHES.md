@@ -40,3 +40,13 @@
 - `EtaDatabase`：version 30→31；entities 增加 UsageRecordEntity/ConversationCategoryEntity；新增 `usageRecordDao()`。
 - **不写 30→31 迁移**：本项目按“全新安装、代码最简”原则，v31 由 Room 直接建库；旧 v30 库若存在会走既有 destructive fallback（清库重建）。以后新增 DB 结构同样不堆历史迁移。
 - 校验：v31 建库 schema 由 Room 生成，编译通过。
+
+
+## era.3（4.0.0-era.3 / versionCode 2026112803）Token 用量统计页
+
+- 新增：`ui/screens/usage/UsageStatsScreen.kt`、`ui/model/UsageStatsModels.kt`、`data/repository/UsageStatsRepository.kt`（取旧 era-v4 eaca2cbe 已验证的 v4 适配版）。
+- `ChatStatsPopover.kt`：整文件取旧提交版（精确数字→compactStatTokens 万/亿，追加 compactStatTokens）。
+- 路由：`AppRoute.UsageStats`；`AgentAppRoot` entry；`AgentAppShell` 标题；`SettingsScreen` 在「记忆」下加入口（Dashboard 图标）。
+- 数据写入：`AgentAppState` 补 `recordUsage` + `UsageReceived` 分支（旧 v4 分支漏了写入，统计页当时无数据），`EtaApp` 启动初始化仓库。
+- 三语 strings 各加 37 条（usage_stats_* + ui_stats_title）。
+- 不改 DB 结构。

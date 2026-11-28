@@ -535,6 +535,12 @@ private fun SettingsPageContent(
                     startAction = { SettingsIcon(Icons.AutoMirrored.Rounded.MenuBook) },
                     onClick = { onNavigate(AppRoute.Memory) },
                 )
+                // era: Token 统计入口
+                ArrowPreference(
+                    title = stringResource(R.string.ui_stats_title),
+                    startAction = { SettingsIcon(Icons.Rounded.Dashboard) },
+                    onClick = { onNavigate(AppRoute.UsageStats) },
+                )
             }
         }
 

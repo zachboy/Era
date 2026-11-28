@@ -86,6 +86,9 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import io.github.mangi.eta.agent.runtime.AgentTokenUsage
+import io.github.mangi.eta.data.repository.UsageStatsRepository
+import io.github.mangi.eta.ui.model.CacheUsageDiagnostics
 
 internal class AgentAppState(
     context: Context,
@@ -2375,6 +2378,12 @@ internal class AgentAppState(
             return
         }
         when (event) {
+            is AgentEvent.UsageReceived -> {
+                recordUsage(runId, event.usage) // era: 统计页落库
+                updateRunTrace(runId) { messages ->
+                    runMessageProjector.applyEvent(runId, event, messages, replayEpochMs = replayEpochMs)
+                }
+            }
             is AgentEvent.GuiControlChanged -> {
                 runStore.updateGuiStatus(runId, event.status)
                 refreshConversationSummaries()
@@ -2392,6 +2401,37 @@ internal class AgentAppState(
             }
             else -> updateRunTrace(runId) { messages ->
                 runMessageProjector.applyEvent(runId, event, messages, replayEpochMs = replayEpochMs)
+            }
+        }
+    }
+
+    // era: 用量落库（统计页数据源）；写失败不影响对话
+    private fun recordUsage(runId: String, rawUsage: AgentTokenUsage) {
+        val usage = rawUsage.toUi()
+        if (usage.isEmpty) return
+        val breakdown = CacheUsageDiagnostics.resolvePromptBreakdown(usage)
+        val conversationId = conversationIdForRun(runId)
+        val title = conversationId?.let { conversationTitles[it] }
+        val model = modelPickerState.selectedModel
+        val purpose = (usage.requestKind ?: AgentTokenUsage.REQUEST_KIND_CHAT).lowercase()
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                UsageStatsRepository.record(
+                    context = appContext,
+                    runId = runId,
+                    purpose = purpose,
+                    conversationId = conversationId,
+                    conversationTitle = title,
+                    modelId = model?.modelId,
+                    modelLabel = model?.displayName,
+                    inputTokens = breakdown.promptTokens,
+                    outputTokens = usage.outputTokens,
+                    cachedTokens = breakdown.cacheReadTokens,
+                    cacheWriteTokens = usage.cacheWriteTokens,
+                    reasoningTokens = usage.reasoningTokens,
+                    requestCount = usage.stepCount,
+                    durationMs = usage.llmMs,
+                )
             }
         }
     }

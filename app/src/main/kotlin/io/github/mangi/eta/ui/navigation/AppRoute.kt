@@ -93,6 +93,10 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object DataBackup : AppRoute
 
+    // era: Token usage stats screen
+    @Serializable
+    data object UsageStats : AppRoute
+
     @Serializable
     data object Memory : AppRoute
 
