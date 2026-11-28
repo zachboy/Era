@@ -1,4 +1,5 @@
 package io.github.mangi.eta.agent.runtime.ipc
+import io.github.mangi.eta.BuildConfig
 
 import io.github.mangi.eta.agent.model.AgentContextSnapshot
 import io.github.mangi.eta.agent.model.AssistantScreenContextProjection
@@ -53,7 +54,8 @@ internal object AgentRuntimeWire {
     )
 
     /** bind 获取服务端 Messenger 的 Intent action。 */
-    const val ACTION_BIND = "io.github.mangi.eta.agent.runtime.BIND"
+    // era: 跟 applicationId 走，否则改名后 bind 不到自身的 runtime 服务
+    val ACTION_BIND = "${BuildConfig.APPLICATION_ID}.agent.runtime.BIND"
 
     // Messenger.what
     /** client -> service：开始一次 Agent 运行，[Message.replyTo] 携带 client Messenger。 */
@@ -104,7 +106,7 @@ internal object AgentRuntimeWire {
     /** service -> client：返回 steering 是否已被当前活跃 run 接纳及分配的补充序号。 */
     const val MSG_STEER_RESPONSE = 19
 
-    private const val MODULE_PACKAGE = "io.github.mangi.eta"
+    private val MODULE_PACKAGE = BuildConfig.APPLICATION_ID
     private const val SERVICE_CLASS = "io.github.mangi.eta.agent.runtime.AgentRuntimeService"
 
     private const val KEY_TYPE = "type"

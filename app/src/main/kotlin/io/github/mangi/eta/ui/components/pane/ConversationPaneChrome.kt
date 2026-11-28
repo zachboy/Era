@@ -1,4 +1,6 @@
 package io.github.mangi.eta.ui.components.pane
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -195,35 +197,16 @@ internal fun ConversationPaneTopBar(
 
 @Composable
 private fun PaneBrandHeader(modifier: Modifier = Modifier) {
-    val dark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    val accent = MiuixTheme.colorScheme.primary
-    val badgeBrush = remember(accent, dark) {
-        Brush.linearGradient(
-            colors = listOf(
-                accent,
-                lerp(accent, if (dark) Color.White else Color.Black, 0.12f),
-            ),
-        )
-    }
-
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(ConversationPanelMetrics.BrandBadgeSize)
-                .clip(CircleShape)
-                .background(badgeBrush, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = ConversationPaneIcons.BrandEta,
-                contentDescription = null,
-                modifier = Modifier.size(ConversationPanelMetrics.BrandIconSize),
-                tint = Color.White,
-            )
-        }
+        // era: 品牌位换成 Era 彩色图标；用 drawable-nodpi 位图避开 mipmap 自适应图标解析崩溃
+        Image(
+            painter = painterResource(R.drawable.era_brand),
+            contentDescription = null,
+            modifier = Modifier.size(ConversationPanelMetrics.BrandBadgeSize),
+        )
         Spacer(Modifier.width(10.dp))
         Text(
             text = stringResource(R.string.app_name),

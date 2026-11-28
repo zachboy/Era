@@ -1,4 +1,5 @@
 package io.github.mangi.eta.hook.system
+import io.github.mangi.eta.BuildConfig
 
 import android.Manifest
 import android.content.BroadcastReceiver
@@ -818,7 +819,8 @@ internal class AccessibilityServiceEnforcer(
     }
 
     private companion object {
-        const val APP_PACKAGE = "io.github.mangi.eta"
+        // era: 跟 applicationId 走，system_server hook 需按真实包名查 App
+        val APP_PACKAGE = BuildConfig.APPLICATION_ID
         const val SERVICE_CLASS =
             "io.github.mangi.eta.agent.accessibility.AgentAccessibilityService"
         const val DISABLED = 0

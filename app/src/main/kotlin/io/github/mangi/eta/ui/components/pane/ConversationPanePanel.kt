@@ -1,4 +1,6 @@
 package io.github.mangi.eta.ui.components.pane
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -705,17 +707,26 @@ private fun EmptyConversations(isSearching: Boolean) {
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .squircleSurface(color = badgeBg, cornerRadius = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (isSearching) MiuixIcons.Glass.Search else ConversationPaneIcons.BrandEta,
+        if (isSearching) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .squircleSurface(color = badgeBg, cornerRadius = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MiuixIcons.Glass.Search,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = primaryTextColor.copy(alpha = 0.72f),
+                )
+            }
+        } else {
+            // era: 空状态品牌位去掉底卡，纯彩色 logo 放大到 40dp 更自然醒目
+            Image(
+                painter = painterResource(R.drawable.era_brand),
                 contentDescription = null,
-                modifier = Modifier.size(if (isSearching) 24.dp else 20.dp),
-                tint = primaryTextColor.copy(alpha = 0.72f),
+                modifier = Modifier.size(40.dp),
             )
         }
         Spacer(Modifier.height(12.dp))
