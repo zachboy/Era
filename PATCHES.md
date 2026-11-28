@@ -28,3 +28,6 @@
 ### 已知遗留
 - AccessibilityServiceEnforcer.SERVICE_CLASS / ModuleConfig 里的类名保持 `io.github.mangi.eta.agent.*`（namespace，不能随 applicationId 改）。
 - 深层 Eta 文案（系统提示词/助手显示名/UA 等）留 era.14 统一扫。
+
+### era.1 体积修正（同日）
+- 删除 mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher{,_round}.png 共 10 张（minSdk 34，系统只用 anydpi-v26 自适应图标，密度 PNG 实际用不到，3.4.4 属历史遗留）。保留 mipmap-anydpi-v26 两个自适应图标 XML + drawable 前景/背景/单色 + drawable-nodpi/era_brand.png。APK 可省约 62.8 KB，桌面图标视觉不变。
