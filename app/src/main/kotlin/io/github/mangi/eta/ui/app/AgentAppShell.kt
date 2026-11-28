@@ -82,6 +82,18 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import io.github.mangi.eta.ui.state.displayName
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBars
+import top.yukonga.miuix.kmp.basic.IconButton
+import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import top.yukonga.miuix.kmp.glass.GlassPopupSizing
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorRow
+import androidx.compose.ui.platform.LocalDensity
 
 /**
  * Agent App 统一壳层。
@@ -139,6 +151,8 @@ internal fun AgentAppShell(
         val pageBackdrop = rememberGlassBackdrop()
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            // era: 页面底色与顶栏/工作区统一为 surface，避免接缝处露出异色
+            containerColor = MiuixTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
             ),
@@ -270,14 +284,10 @@ private fun AgentTopBar(
             onNewConversation = onNewConversation,
             onOpenTerminal = onOpenTerminal,
             onOpenBrowser = onOpenBrowser,
-        ) {
-            // era: 中间槽换成 聊天/工作区 胶囊（玻璃顶栏不变）
-            EraPageTabsCapsule(
-                activePage = activePage,
-                onOpenChat = onOpenChat,
-                onOpenWorkspace = onOpenWorkspace,
-            )
-        }
+            activePage = activePage,
+            onOpenChat = onOpenChat,
+            onOpenWorkspace = onOpenWorkspace,
+        )
         return
     }
 
@@ -293,76 +303,67 @@ private fun AgentTopBar(
 
 @Composable
 private fun HomeTopBar(
-    backdrop: Backdrop?,
-    isCurrentRoute: Boolean,
-    onOpenConversationPane: () -> Unit,
-    onNewConversation: () -> Unit,
-    onOpenTerminal: () -> Unit,
-    onOpenBrowser: () -> Unit,
-    centerContent: @Composable () -> Unit,
+    backdrop: Backdrop? = null,
+    isCurrentRoute: Boolean = true,
+    onOpenConversationPane: () -> Unit = {},
+    onNewConversation: () -> Unit = {},
+    onOpenTerminal: () -> Unit = {},
+    onOpenBrowser: () -> Unit = {},
+    onOpenWorkspace: () -> Unit = {},
+    activePage: Int = 0,
+    onOpenChat: () -> Unit = {},
+    centerContent: @Composable () -> Unit = {},
 ) {
-    val surfaceColor = MiuixTheme.colorScheme.surface
-    val progressiveSource = progressiveTopBarBackdrop(backdrop)
-    val bandBrush = remember(surfaceColor) { GlassTopAppBarDefaults.bandBrush(surfaceColor) }
-    var backgroundCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val progressiveBackdrop = if (progressiveSource != null) {
-        rememberLayerBackdrop {
-            val coordinates = backgroundCoordinates?.takeIf { it.isAttached }
-            with(progressiveSource) { drawBackdrop(this@rememberLayerBackdrop, coordinates) }
-            drawContent()
-        }
-    } else {
-        null
-    }
-    val buttonBackdrop = progressiveBackdrop ?: backdrop
-    val captureModifier = if (progressiveBackdrop != null) {
-        Modifier
-            .onGloballyPositioned { backgroundCoordinates = it }
-            .layerBackdrop(progressiveBackdrop)
-    } else {
-        Modifier
-    }
-
-    TopBarBackdrop(
-        progressiveBackdrop = progressiveSource,
-        backgroundColor = surfaceColor,
-        fallbackBrush = bandBrush,
-        captureModifier = captureModifier,
+    // era: 首页自绘顶栏（照抄 v344 era.62 EraHomeTopBar 结构）。
+    // 用 Miuix IconButton + 纯色 surface，不再用 v4 的 60dp Glass bandBrush/TopBarBackdrop。
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MiuixTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .height(52.dp)
+            .padding(horizontal = 12.dp),
     ) {
+        // era: 汉堡入口。v344 用 Icons.AutoMirrored.Outlined.ShortText，v4 改用现成玻璃图标。
+        IconButton(
+            onClick = onOpenConversationPane,
+            modifier = Modifier.align(Alignment.CenterStart),
+        ) {
+            Icon(
+                imageVector = MiuixIcons.Glass.Sidebar,
+                contentDescription = stringResource(R.string.action_conversation_history),
+                modifier = Modifier.size(24.dp),
+                tint = MiuixTheme.colorScheme.onSurface,
+            )
+        }
+        // era: 三页胶囊绝对居中（聊天 | 工作区），替代原 GlassIconButton(Computer) 工作区入口。
+        EraPageTabsCapsule(
+            activePage = activePage,
+            onOpenChat = onOpenChat,
+            onOpenWorkspace = onOpenWorkspace,
+            modifier = Modifier.align(Alignment.Center),
+        )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-                .height(60.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures { }
-                }
-                .padding(horizontal = GlassTopAppBarDefaults.HorizontalPadding),
+            modifier = Modifier.align(Alignment.CenterEnd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            GlassIconButton(
-                onClick = onOpenConversationPane,
-                backdrop = buttonBackdrop,
+            // era: 独立新建按钮（era.65）：40dp + 与 overflow 2dp 间距，照抄 v344 EraHomeTopBar。
+            IconButton(
+                onClick = onNewConversation,
+                minWidth = 40.dp,
+                minHeight = 40.dp,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.Sidebar,
-                    modifier = Modifier.size(28.dp),
+                    imageVector = MiuixIcons.Glass.NewMessage,
+                    contentDescription = stringResource(R.string.action_new_conversation),
+                    modifier = Modifier.size(24.dp),
                     tint = MiuixTheme.colorScheme.onSurface,
-                    contentDescription = stringResource(R.string.action_conversation_history),
                 )
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                centerContent()
-            }
+            Spacer(Modifier.width(2.dp))
+            // era: v4 现成 overflow（新建/终端/浏览器/自动朗读全保留，COUI 版在 v4 已移除）。
             TopBarOverflowMenu(
-                backdrop = buttonBackdrop,
+                backdrop = backdrop,
                 isCurrentRoute = isCurrentRoute,
                 onNewConversation = onNewConversation,
                 onOpenTerminal = onOpenTerminal,
@@ -397,20 +398,25 @@ private fun TopBarOverflowMenu(
     )
     val overlayBackdrop = currentGlassOverlayBackdrop() ?: backdrop
 
-    GlassIconButton(
+    // era: ⋯ 用普通 IconButton；玻璃弹窗改由 GlassDropdownPopup 按 bounds 定位，避免锚点残影
+    var moreBounds by remember { mutableStateOf(Rect.Zero) }
+    val density = LocalDensity.current
+    // era: 弹窗从按钮下沿展开，避免盖住按钮
+    val popupAnchorBounds = remember(moreBounds, density) {
+        val gap = with(density) { 6.dp.toPx() }
+        Rect(moreBounds.left, moreBounds.bottom + gap, moreBounds.right, moreBounds.bottom + gap)
+    }
+    IconButton(
         onClick = { showMenu = true },
-        backdrop = backdrop,
-        modifier = Modifier.glassPopupAnchor(
-            anchor = moreAnchor,
-            cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
-            floating = true,
-        ),
+        modifier = Modifier
+            .size(GlassTopAppBarDefaults.ButtonSize)
+            // era: 只登记锚点坐标，不画锚点材质；弹窗按锚点下方定位
+            .glassPopupAnchorRow(moreAnchor)
+            .onGloballyPositioned { moreBounds = it.boundsInWindow() },
     ) {
         Icon(
             imageVector = MiuixIcons.Glass.More,
-            modifier = Modifier
-                .size(28.dp)
-                .glassPopupAnchorContent(moreAnchor),
+            modifier = Modifier.size(24.dp),
             tint = MiuixTheme.colorScheme.onSurface,
             contentDescription = stringResource(R.string.action_more),
         )
@@ -418,19 +424,14 @@ private fun TopBarOverflowMenu(
 
     if (isCurrentRoute) {
         TopLayer {
-            GlassTransformPopup(
+            GlassDropdownPopup(
                 show = showMenu,
                 onDismissRequest = { showMenu = false },
-                anchor = moreAnchor,
+                anchorBounds = popupAnchorBounds,
                 backdrop = overlayBackdrop,
-                anchorContent = {
-                    Icon(
-                        imageVector = MiuixIcons.Glass.More,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
-                },
+                anchor = moreAnchor,
+                sizing = GlassPopupSizing(),
+                visuals = GlassPopupDefaults.visuals(),
             ) {
                 GlassPopupItem(
                     text = newConversationText,

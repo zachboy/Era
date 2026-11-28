@@ -59,3 +59,10 @@
 - 工作区：新增 `WorkspaceBrowserPanel.kt`（791 行）与 `WorkspaceFileStore` 扩展（rootPath/absolutePath/readText/copyTo）；`eta_file_paths.xml` 加 shared_docs；三语各 17 条 workspace_browser_*。
 - 流体云图标：`AgentExecutionService.setSmallIcon` 改为 `applicationInfo.icon`（彩色 Era）。
 - 未做：消息操作、分类/排序/搜索、导航、完成通知/无障碍告警。
+
+
+### era.5 顶栏修复（纯色 + 接缝 + ⋯ 去玻璃）
+
+- 首页顶栏改为 3.4.4 自绘纯色：`surface` + `statusBars` + 52dp + 12dp，移除玻璃/渐进模糊。
+- `Scaffold` 显式 `containerColor = surface`；工作区根层保持 `topInset` 透明，不遮盖顶栏。
+- 最右 ⋯ 改为「透明 glassPopupAnchor 空壳（floating=false）+ Miuix IconButton」，去掉玻璃材质与回弹残影。
