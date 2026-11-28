@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.filterNotNull
 internal enum class ConversationPaneAnchor {
     Closed,
     Open,
+    // era: 向左拖到底进入工作区页（三页骨架）；settledValues 对任意锚点通用，无需改。
+    Workspace,
 }
 
 internal fun conversationPaneSettledValues(

@@ -122,7 +122,7 @@ internal class AgentExecutionService : Service() {
         val taskCount = if (activeRunCount > 0) activeRunCount else leases.count()
         val headline = executionHeadline(this, status, taskCount)
         val builder = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(applicationInfo.icon)
             .setColor(BRAND_COLOR)
             .setContentTitle(headline)
             .setContentIntent(open)

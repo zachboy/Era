@@ -42,14 +42,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.snapshotFlow
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.mangi.eta.R
 import io.github.mangi.eta.ui.app.LocalTopLayer
+import io.github.mangi.eta.ui.components.WorkspaceBrowserPanel
 import io.github.mangi.eta.ui.model.ConversationPaneUiState
 import io.github.mangi.eta.ui.model.ConversationSummaryUi
+import kotlin.math.abs
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import io.github.mangi.eta.ui.components.TopLayerHost
@@ -90,6 +96,15 @@ fun ConversationSidePaneScaffold(
     modifier: Modifier = Modifier,
     activeModelLabel: String? = null,
     hasPermissionAttention: Boolean = false,
+    // era: 工作区三页骨架；全部带默认值，上层现有调用点无需改动。
+    workspaceVisible: Boolean = false,
+    onWorkspaceOpen: () -> Unit = {},
+    onWorkspaceDismiss: () -> Unit = {},
+    workspaceContent: (@Composable () -> Unit)? = null,
+    // era: 实时上报当前页（-1 侧栏 / 0 聊天 / 1 工作区），不等吸附停稳。
+    onPageChanged: (Int) -> Unit = {},
+    // era: 默认 workspaceContent 里 WorkspaceBrowserPanel 的顶端 inset。
+    workspaceTopInset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     // 直接观察当前场景生命周期状态本身，需在进入 CREATED/STOPPED 时仍能收到变更，故不使用 collectAsStateWithLifecycle。
@@ -101,13 +116,16 @@ fun ConversationSidePaneScaffold(
 
     CompositionLocalProvider(LocalTopLayer provides activeTopLayer) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val screenWidthPx = constraints.maxWidth.toFloat()
         val density = LocalDensity.current
         val paneWidth = minOf(maxWidth * ConversationPaneMetrics.PaneWidthFraction, ConversationPaneMetrics.PaneMaxWidth)
         val paneWidthPx = with(density) { paneWidth.toPx() }
-        val anchors = remember(paneWidthPx) {
+        val anchors = remember(paneWidthPx, screenWidthPx) {
             DraggableAnchors {
                 ConversationPaneAnchor.Closed at 0f
                 ConversationPaneAnchor.Open at paneWidthPx
+                // era: 向左拖到底进入工作区，复用同一手势状态机（照抄 v344）。
+                ConversationPaneAnchor.Workspace at -screenWidthPx
             }
         }
         val paneDragState = remember {
@@ -130,6 +148,43 @@ fun ConversationSidePaneScaffold(
             },
             animationSpec = settleAnimation,
         )
+        // era: 按位移过半实时判定当前页，高亮跟手，不等吸附停稳（照抄 v344）。
+        val currentOnPageChanged by rememberUpdatedState(onPageChanged)
+        LaunchedEffect(paneDragState, screenWidthPx, paneWidthPx) {
+            snapshotFlow { paneDragState.offset }
+                .filter { !it.isNaN() }
+                .map { off ->
+                    when {
+                        off > paneWidthPx / 2f -> -1
+                        off < -screenWidthPx / 2f -> 1
+                        else -> 0
+                    }
+                }
+                .distinctUntilChanged()
+                .collect { currentOnPageChanged(it) }
+        }
+        // era: 工作区开关由同一个 offset 过半判定；外部按钮用 animateTo 驱动。
+        val currentOnWorkspaceOpen by rememberUpdatedState(onWorkspaceOpen)
+        val currentOnWorkspaceDismiss by rememberUpdatedState(onWorkspaceDismiss)
+        LaunchedEffect(paneDragState, screenWidthPx) {
+            snapshotFlow { paneDragState.offset }
+                .filter { !it.isNaN() }
+                .map { it < -screenWidthPx / 2f }
+                .distinctUntilChanged()
+                .collect { inWorkspace ->
+                    if (inWorkspace) currentOnWorkspaceOpen() else currentOnWorkspaceDismiss()
+                }
+        }
+        LaunchedEffect(workspaceVisible) {
+            val settled = paneDragState.settledValue
+            val settledPos = runCatching { paneDragState.anchors.positionOf(settled) }.getOrNull()
+            val dragging = settledPos != null && abs(paneDragState.offset - settledPos) > 0.5f
+            if (!dragging) {
+                paneDragState.animateTo(
+                    if (workspaceVisible) ConversationPaneAnchor.Workspace else ConversationPaneAnchor.Closed,
+                )
+            }
+        }
         val currentVisible by rememberUpdatedState(visible)
         val currentOnOpen by rememberUpdatedState(onOpen)
         val currentOnDismiss by rememberUpdatedState(onDismiss)
@@ -277,6 +332,28 @@ fun ConversationSidePaneScaffold(
                             )
                         }
                     }
+                    // era: 工作区槽位（measurables[2]）。默认内容直接调 WorkspaceBrowserPanel，
+                    // 它在自己内部构造 WorkspaceFileStore（context + prefs rootPath），
+                    // 这里不重复构造；上层传 workspaceContent 可覆盖。
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        val contentSlot = workspaceContent
+                        if (contentSlot != null) {
+                            contentSlot()
+                        } else {
+                            WorkspaceBrowserPanel(
+                                topInset = workspaceTopInset,
+                                onDismiss = {
+                                    scope.launch {
+                                        paneDragState.animateTo(
+                                            ConversationPaneAnchor.Closed,
+                                            settleAnimation,
+                                        )
+                                    }
+                                    currentOnWorkspaceDismiss()
+                                },
+                            )
+                        }
+                    }
                 },
             ) { measurables, constraints ->
                 val panel = measurables[0].measure(
@@ -285,12 +362,20 @@ fun ConversationSidePaneScaffold(
                 val page = measurables[1].measure(
                     Constraints.fixed(constraints.maxWidth, constraints.maxHeight),
                 )
+                // era: 第三槽位占满屏幕（工作区自己铺满，不参与 foreground motion）。
+                val workspace = measurables[2].measure(
+                    Constraints.fixed(constraints.maxWidth, constraints.maxHeight),
+                )
                 layout(constraints.maxWidth, constraints.maxHeight) {
                     // 物理左侧是会话区；不随 RTL 改变两个槽位的关系。
                     val motion = conversationPaneMotion(paneDragState.offset, paneWidthPx)
                     val offset = motion.foregroundOffset.fastRoundToInt()
                     panel.placeWithLayer(offset - panel.width, 0)
                     page.placeWithLayer(offset, 0)
+                    // era: 工作区层位置 = 原始位移 + 屏宽；offset 到 -屏宽时正好铺满（照抄 v344）。
+                    val raw = paneDragState.offset
+                    val wsOffset = if (raw.isNaN()) 0f else raw
+                    workspace.placeWithLayer((wsOffset + screenWidthPx).fastRoundToInt(), 0)
                 }
             }
         }

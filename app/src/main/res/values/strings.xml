@@ -1587,4 +1587,21 @@
   <string name="usage_stats_close">关闭</string>
   <string name="usage_stats_note">统计从这一版开始累计，之前的记录无法回溯。</string>
 
+  <string name="workspace_browser_binary_summary">%1$s</string>
+  <string name="workspace_browser_close">关闭</string>
+  <string name="workspace_browser_collapse">收起</string>
+  <string name="workspace_browser_empty">这个目录是空的</string>
+  <string name="workspace_browser_expand">展开</string>
+  <string name="workspace_browser_manual_hint">输入目录后保存，如 /sdcard/Download/项目</string>
+  <string name="workspace_browser_manual_invalid">目录不存在：%1$s</string>
+  <string name="workspace_browser_markdown_summary">Markdown · %1$s</string>
+  <string name="workspace_browser_mt_failed">打开失败</string>
+  <string name="workspace_browser_mt_missing">没有安装 MT 管理器</string>
+  <string name="workspace_browser_open_in_mt">在 MT 中打开</string>
+  <string name="workspace_browser_open_with">用其他应用打开</string>
+  <string name="workspace_browser_read_failed">读不了这个文件</string>
+  <string name="workspace_browser_refresh">刷新</string>
+  <string name="workspace_browser_save">保存</string>
+  <string name="workspace_browser_too_large">文件超过 2MB，已改用外部应用打开</string>
+  <string name="workspace_browser_up">上一级</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +37,8 @@ import io.github.mangi.eta.R
 import io.github.mangi.eta.data.model.TtsProvider
 import io.github.mangi.eta.data.repository.SpeechSettingsRepository
 import io.github.mangi.eta.ui.components.AdaptiveTopAppBar
-import io.github.mangi.eta.ui.components.AgentTopBarChatHeader
+import io.github.mangi.eta.ui.components.EraPageTabsCapsule
+import io.github.mangi.eta.ui.components.WorkspaceBrowserPanel
 import io.github.mangi.eta.ui.components.ChatImagePreviewHost
 import io.github.mangi.eta.ui.components.pane.ConversationSidePaneScaffold
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
@@ -124,6 +126,13 @@ internal fun AgentAppShell(
     onOpenCharacter: () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    // era: 工作区三页骨架（玻璃顶栏保留，中间胶囊承载 聊天/工作区 切换）
+    var isWorkspaceOpen by remember { mutableStateOf(false) }
+    var topBarInset by remember { mutableStateOf(0.dp) }
+    var livePage by remember { mutableStateOf(0) }
+    val openWorkspacePage: () -> Unit = { isWorkspaceOpen = true; onDismissConversationPane() }
+    val openChatPage: () -> Unit = { isWorkspaceOpen = false; onDismissConversationPane() }
+
     val pageContent: @Composable () -> Unit = {
         // 首页顶栏高度固定，不参与折叠；未绑定顶栏的滚动行为会吞掉聊天列表的单向滑动。
         val scrollBehavior = if (currentRoute is AppRoute.Home) null else MiuixScrollBehavior()
@@ -151,10 +160,16 @@ internal fun AgentAppShell(
                         isHomeStreaming = isHomeStreaming,
                         onHomeModelSelected = onHomeModelSelected,
                         onOpenCharacter = onOpenCharacter,
+                        // era: 玻璃顶栏中间的 聊天/工作区 胶囊
+                        activePage = livePage,
+                        onOpenChat = openChatPage,
+                        onOpenWorkspace = openWorkspacePage,
                     )
                 }
             },
         ) { padding ->
+            // era: 工作区面板从顶栏下方开始
+            SideEffect { topBarInset = padding.calculateTopPadding() }
             CompositionLocalProvider(LocalGlassPageBackdrop provides pageBackdrop) {
                 Box(
                     modifier = Modifier
@@ -193,6 +208,17 @@ internal fun AgentAppShell(
                 onOpenScheduledTasks = onOpenScheduledTasks,
                 onOpenCharacters = onOpenCharacters,
                 onOpenPermissions = onOpenPermissions,
+                // era: 三页骨架（聊天 / 工作区）
+                workspaceVisible = isWorkspaceOpen,
+                onWorkspaceOpen = { isWorkspaceOpen = true },
+                onWorkspaceDismiss = { isWorkspaceOpen = false },
+                onPageChanged = { livePage = it },
+                workspaceContent = {
+                    WorkspaceBrowserPanel(
+                        topInset = (topBarInset - 1.dp).coerceAtLeast(0.dp),
+                        onDismiss = openChatPage,
+                    )
+                },
                 activeModelLabel = homeModelPickerState?.selectedModel?.displayName,
                 hasPermissionAttention = hasPermissionAttention,
             ) {
@@ -231,6 +257,9 @@ private fun AgentTopBar(
     isHomeStreaming: Boolean,
     onHomeModelSelected: (String) -> Unit,
     onOpenCharacter: () -> Unit,
+    activePage: Int,
+    onOpenChat: () -> Unit,
+    onOpenWorkspace: () -> Unit,
 ) {
     val isHome = route is AppRoute.Home
     if (isHome && homeModelPickerState != null) {
@@ -242,13 +271,11 @@ private fun AgentTopBar(
             onOpenTerminal = onOpenTerminal,
             onOpenBrowser = onOpenBrowser,
         ) {
-            AgentTopBarChatHeader(
-                conversationTitle = homeTitle,
-                character = homeCharacter,
-                state = homeModelPickerState,
-                isStreaming = isHomeStreaming,
-                onModelSelected = onHomeModelSelected,
-                onOpenCharacter = onOpenCharacter,
+            // era: 中间槽换成 聊天/工作区 胶囊（玻璃顶栏不变）
+            EraPageTabsCapsule(
+                activePage = activePage,
+                onOpenChat = onOpenChat,
+                onOpenWorkspace = onOpenWorkspace,
             )
         }
         return

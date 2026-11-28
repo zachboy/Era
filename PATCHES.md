@@ -50,3 +50,12 @@
 - 数据写入：`AgentAppState` 补 `recordUsage` + `UsageReceived` 分支（旧 v4 分支漏了写入，统计页当时无数据），`EtaApp` 启动初始化仓库。
 - 三语 strings 各加 37 条（usage_stats_* + ui_stats_title）。
 - 不改 DB 结构。
+
+
+## era.5（4.0.0-era.5 / versionCode 2026112805）三页骨架 + 玻璃顶栏胶囊 + 工作区
+
+- 顶栏：保留 v4 玻璃 60dp，不改自绘；`HomeTopBar` 中间槽换成 `EraPageTabsCapsule`（聊天｜工作区）。
+- 三页骨架：`ConversationPaneState` 加 Workspace 锚点；`ConversationSidePaneScaffold` 加工作区槽位、滑动过半判定、页面上报、第三层布局（取自旧 era-v4 aef29cdd）。
+- 工作区：新增 `WorkspaceBrowserPanel.kt`（791 行）与 `WorkspaceFileStore` 扩展（rootPath/absolutePath/readText/copyTo）；`eta_file_paths.xml` 加 shared_docs；三语各 17 条 workspace_browser_*。
+- 流体云图标：`AgentExecutionService.setSmallIcon` 改为 `applicationInfo.icon`（彩色 Era）。
+- 未做：消息操作、分类/排序/搜索、导航、完成通知/无障碍告警。
