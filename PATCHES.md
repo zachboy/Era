@@ -149,3 +149,9 @@
 
 - 跳转高亮只保留命中词：AgentChatBody 去掉跳转目标消息 item 上的 `.background(primary@10%)`，卡片与整段不再染色；`onGloballyPositioned` 记录 item 顶边的逻辑保留（精确滚动仍需要）。侧栏搜索跳转走同一通道，同样只标命中词。
 - 会话导航面板标题被搜索框压住：`GlassBottomSheet` 把「拖拽条 + 居中标题」画在内容之上、content 从面板顶部开始；改为消费 content 的 `innerPadding`，用 `padding(top = innerPadding.calculateTopPadding())` 让出标题区。行样式、徽章、字号、「跳到最新」按钮全部维持 era.12 的 v4 风格，未改。
+
+## era.14（4.0.0-era.14 / versionCode 2026112819）导航面板去标题、收紧间距
+
+- 面板不再传 `title`，删掉「会话导航」四字（三语 conversation_navigator_title 一并删除，避免死字符串）。
+- 内容顶部改为 `innerPadding.top + 6.dp`，搜索框自身去掉顶部 4dp：层级变成 拖拽条 → 搜索框 → 列表，紧凑排列，列表多显示约一行半。
+- 行样式、徽章、字号、「跳到最新」按钮、搜索框宽度保持 era.12 的 v4 风格，未改。

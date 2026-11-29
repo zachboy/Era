@@ -77,7 +77,6 @@ internal fun ConversationNavigatorSheet(
         show = show,
         backdrop = currentGlassOverlayBackdrop(),
         progressiveBlur = LocalAppearanceSettings.current.progressiveBlurEnabled,
-        title = stringResource(R.string.conversation_navigator_title),
         onDismissRequest = onDismiss,
         insideMargin = DpSize(0.dp, 0.dp),
     ) { innerPadding ->
@@ -98,13 +97,12 @@ internal fun ConversationNavigatorSheet(
         val sheetHeight = with(density) {
             LocalWindowInfo.current.containerSize.height.toDp()
         } * NavigatorSheetHeightFraction
-        // era: GlassBottomSheet 把「拖拽条 + 居中标题」画在内容之上，内容从面板顶部开始，
-        // era: 必须先让出 innerPadding 的顶部高度，否则搜索框会压住标题。其余留白仍按原样。
+        // era: 无标题：内容只需让出拖拽条高度，再贴 6dp；紧凑排列 拖拽条 → 搜索框 → 列表。
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(sheetHeight)
-                .padding(top = innerPadding.calculateTopPadding())
+                .padding(top = innerPadding.calculateTopPadding() + 6.dp)
                 .navigationBarsPadding(),
         ) {
             InputField(
@@ -118,7 +116,7 @@ internal fun ConversationNavigatorSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(top = 4.dp, bottom = 6.dp),
+                    .padding(bottom = 6.dp),
             )
             LazyColumn(
                 state = listState,

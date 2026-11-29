@@ -1641,7 +1641,6 @@
   <string name="ui_sidebar_move_out_of_category">Move out of folder</string>
   <string name="ui_sidebar_search_prompt">Type keywords to search conversation content</string>
     <!-- era: 会话导航面板 -->
-    <string name="conversation_navigator_title">Conversation navigation</string>
     <string name="conversation_navigator_search_hint">Search this chat</string>
     <string name="conversation_navigator_empty">Nothing to jump to yet</string>
     <string name="conversation_navigator_no_match">No messages matching “%1$s”</string>
