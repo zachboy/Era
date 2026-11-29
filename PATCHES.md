@@ -172,3 +172,9 @@
 - 弹窗内容只有「通道分组标题 + 模型行 + 选中打勾」：不再有搜索框、服务商筛选 chips、"管理配置"行；模型行复用 `GlassModelPopupItem`（该函数由 private 改 internal）。
 - 不做长按跳转（宁宁决定）：不提供长按进服务商列表 / 长按通道分组进通道编辑。
 - 接线：`AgentChatInputBar` / `AgentChatBottomBar` 恢复 `onModelSelected` 透传（Body 已有该参数）。
+
+## era.17（4.0.0-era.17 / versionCode 2026112822）模型弹窗去残影 + 通道分组折叠
+
+- 残影修复：`GlassTransformPopup`（按钮被吸收 + 材质留在原位，关闭后残留模糊方块与图标）换成 `GlassDropdownPopup` + `glassPopupAnchorRow`（只登记锚点坐标、不画材质），与 ⋯ 菜单 era.7 验证过的无残影范式一致；锚点取按钮上沿上方 6dp 一条线，向上展开不遮按钮。
+- 通道分组折叠：分组标题可点击，右侧箭头 `animateFloatAsState` 旋转；折叠状态记在 `collapsedGroups`，面板关闭或不可用时重置。
+- 其余不变：无搜索框、无"管理配置"行、无长按跳转；模型行仍复用 `GlassModelPopupItem`。
