@@ -1,18 +1,25 @@
 package io.github.mangi.eta.ui.components.chat
 
-// era: 输入栏模型按钮。单击弹出小列表（通道分组可折叠 + 模型 + 选中勾）。
-// era: 弹窗用 GlassDropdownPopup + glassPopupAnchorRow（只登记坐标、不画锚点材质），
-// era: 与 ⋯ 菜单同一套无残影范式；锚点取按钮上沿，向上展开不遮按钮。
+// era: 输入栏模型按钮。单击弹出固定尺寸的小列表（通道分组可折叠 + 模型 + 选中勾）。
+// era: 弹窗用 GlassDropdownPopup + glassPopupAnchorRow（只登记坐标、不画锚点材质），无残影；
+// era: 锚点线上移到按钮上方一个弹窗高度处，保证弹窗始终落在按钮上方、不遮挡输入栏。
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.runtime.Composable
@@ -44,17 +51,20 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchorRow
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** era: 小弹窗宽度：与顶栏模型胶囊的弹层同量级，够放模型名与勾选。 */
+/** era: 弹窗固定宽度：折叠前后不随内容伸缩。 */
 private val ModelButtonPopupWidth = 264.dp
 
-/** era: 小弹窗最大高度：模型多时列表内滚动。 */
-private val ModelButtonPopupMaxHeight = 380.dp
+/** era: 弹窗固定高度：少于这个高度也在列表内滚动，不塌成一条。 */
+private val ModelButtonPopupHeight = 380.dp
+
+/** era: 弹窗与按钮之间的间隙。 */
+private val ModelButtonPopupGap = 6.dp
 
 /**
  * era: 输入栏右侧的模型入口。
  *
- * 外观只显示当前模型 logo（与相邻按钮同尺寸）；点击弹出模型小列表：
- * 通道分组标题（点击折叠/展开）+ 模型行 + 当前选中打勾，选中即关闭。
+ * 外观只显示当前模型 logo（与相邻按钮同尺寸）；点击弹出固定尺寸的模型列表：
+ * 通道分组标题（名称 + 模型数，点击折叠/展开）+ 模型行 + 当前选中打勾，选中即关闭。
  */
 @Composable
 internal fun EraModelPickerButton(
@@ -67,15 +77,18 @@ internal fun EraModelPickerButton(
     val interactive = enabled && !state.isChanging && state.providerGroups.isNotEmpty()
     var showPopup by remember { mutableStateOf(false) }
     var buttonBounds by remember { mutableStateOf(Rect.Zero) }
-    // 默认全部展开；折叠状态只在本次会话内保留，重开面板时重置更符合预期。
+    // 默认全部展开；关闭面板时重置。
     var collapsedGroups by remember { mutableStateOf(emptySet<String>()) }
     val popupAnchor = rememberGlassPopupAnchor()
     val overlayBackdrop = currentGlassOverlayBackdrop()
     val density = LocalDensity.current
-    // era: 锚点取按钮上沿上方 6dp 的一条线：弹窗向上展开，落在按钮之外，不遮挡按钮。
+    // era: 锚点线上移到「按钮上沿 - 间隙 - 弹窗高度」，库从锚点向下展开时，
+    // era: 弹窗底边正好落在按钮上方 6dp，不会盖住输入栏。
     val popupAnchorBounds = remember(buttonBounds, density) {
-        val gap = with(density) { 6.dp.toPx() }
-        Rect(buttonBounds.left, buttonBounds.top - gap, buttonBounds.right, buttonBounds.top - gap)
+        val gap = with(density) { ModelButtonPopupGap.toPx() }
+        val popupHeight = with(density) { ModelButtonPopupHeight.toPx() }
+        val lineY = buttonBounds.top - gap - popupHeight
+        Rect(buttonBounds.left, lineY, buttonBounds.right, lineY)
     }
     LaunchedEffect(interactive) {
         if (!interactive) {
@@ -116,35 +129,45 @@ internal fun EraModelPickerButton(
                 anchor = popupAnchor,
                 backdrop = overlayBackdrop,
                 sizing = GlassPopupSizing(
+                    minWidth = ModelButtonPopupWidth,
                     maxWidth = ModelButtonPopupWidth,
-                    maxHeight = ModelButtonPopupMaxHeight,
+                    maxHeight = ModelButtonPopupHeight,
                 ),
                 visuals = GlassPopupDefaults.visuals(),
             ) {
-                state.providerGroups.forEach { group ->
-                    val collapsed = group.providerId in collapsedGroups
-                    ProviderGroupHeader(
-                        name = group.providerName,
-                        collapsed = collapsed,
-                        onClick = {
-                            collapsedGroups = if (collapsed) {
-                                collapsedGroups - group.providerId
-                            } else {
-                                collapsedGroups + group.providerId
+                // era: 固定尺寸内容容器：折叠后也不塌缩，超出部分在列表内滚动。
+                Column(
+                    modifier = Modifier
+                        .width(ModelButtonPopupWidth)
+                        .height(ModelButtonPopupHeight)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    state.providerGroups.forEach { group ->
+                        val collapsed = group.providerId in collapsedGroups
+                        ProviderGroupHeader(
+                            name = group.providerName,
+                            modelCount = group.models.size,
+                            collapsed = collapsed,
+                            onClick = {
+                                collapsedGroups = if (collapsed) {
+                                    collapsedGroups - group.providerId
+                                } else {
+                                    collapsedGroups + group.providerId
+                                }
+                            },
+                        )
+                        if (!collapsed) {
+                            group.models.forEach { model ->
+                                GlassModelPopupItem(
+                                    model = model,
+                                    summary = null,
+                                    selected = model.id == selected?.id,
+                                    onClick = {
+                                        showPopup = false
+                                        onModelSelected(model.id)
+                                    },
+                                )
                             }
-                        },
-                    )
-                    if (!collapsed) {
-                        group.models.forEach { model ->
-                            GlassModelPopupItem(
-                                model = model,
-                                summary = null,
-                                selected = model.id == selected?.id,
-                                onClick = {
-                                    showPopup = false
-                                    onModelSelected(model.id)
-                                },
-                            )
                         }
                     }
                 }
@@ -153,10 +176,11 @@ internal fun EraModelPickerButton(
     }
 }
 
-/** era: 通道分组标题：点击折叠/展开，右侧箭头跟着旋转。 */
+/** era: 通道分组标题：名称 + 该通道模型数，点击折叠/展开，右侧箭头跟着旋转。 */
 @Composable
 private fun ProviderGroupHeader(
     name: String,
+    modelCount: Int,
     collapsed: Boolean,
     onClick: () -> Unit,
 ) {
@@ -167,12 +191,16 @@ private fun ProviderGroupHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // era: 通道标题自带一层浅底色，和下面的模型行分开层次
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MiuixTheme.colorScheme.onSurface.copy(alpha = 0.045f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 2.dp),
+            .padding(start = 10.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -181,6 +209,13 @@ private fun ProviderGroupHeader(
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             maxLines = 1,
             modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = modelCount.toString(),
+            style = MiuixTheme.textStyles.footnote1,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.7f),
+            maxLines = 1,
+            modifier = Modifier.padding(end = 6.dp),
         )
         Icon(
             imageVector = Icons.Rounded.KeyboardArrowDown,

@@ -178,3 +178,10 @@
 - 残影修复：`GlassTransformPopup`（按钮被吸收 + 材质留在原位，关闭后残留模糊方块与图标）换成 `GlassDropdownPopup` + `glassPopupAnchorRow`（只登记锚点坐标、不画材质），与 ⋯ 菜单 era.7 验证过的无残影范式一致；锚点取按钮上沿上方 6dp 一条线，向上展开不遮按钮。
 - 通道分组折叠：分组标题可点击，右侧箭头 `animateFloatAsState` 旋转；折叠状态记在 `collapsedGroups`，面板关闭或不可用时重置。
 - 其余不变：无搜索框、无"管理配置"行、无长按跳转；模型行仍复用 `GlassModelPopupItem`。
+
+## era.18（4.0.0-era.18 / versionCode 2026112823）模型弹窗固定尺寸 + 通道计数 + 通道分层
+
+- 固定尺寸：`GlassPopupSizing(minWidth = maxWidth = 264.dp, maxHeight = 380.dp)`，内容容器固定 `width(264.dp).height(380.dp)` 并内部垂直滚动；折叠后不再塌成一条。
+- 通道计数：分组标题右侧显示该通道模型数，折叠时仍显示。
+- 固定落点：锚点线上移到「按钮上沿 - 6dp - 380dp」，弹窗底边正好落在按钮上方 6dp，不压输入栏。
+- 通道分层：分组标题改成自带浅底色块（onSurface@4.5%、圆角 8dp、左右内缩 8dp），与下方模型行区分层次。
