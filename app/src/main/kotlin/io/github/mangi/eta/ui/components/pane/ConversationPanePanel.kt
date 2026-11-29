@@ -82,10 +82,6 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassPopup
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.glass.GlassTransformPopup
-import top.yukonga.miuix.kmp.glass.glassPopupAnchor
-import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
-import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.glass.BookOutline
 import top.yukonga.miuix.kmp.icon.glass.ChevronForward
@@ -430,6 +426,8 @@ internal fun ConversationPanePanel(
                         onOpenPermissions = onOpenPermissions,
                         onOpenSettings = onOpenSettings,
                         onEnterSearchView = onEnterSearchView,
+                        // era: 搜索框展开即切搜索视图
+                        onSearchExpandedChange = { searchExpanded = it },
                     )
                 },
             ) { measurables, constraints ->
@@ -642,7 +640,6 @@ private fun ConversationHistoryRow(
     var showActionMenu by remember { mutableStateOf(false) }
     var rowBounds by remember { mutableStateOf(Rect.Zero) }
     val hapticFeedback = LocalHapticFeedback.current
-    val moreAnchor = rememberGlassPopupAnchor()
     val colors = MiuixTheme.colorScheme
     val isDark = colors.surface.luminance() < 0.5f
 
@@ -836,35 +833,7 @@ private fun ConversationHistoryRow(
                 )
             }
 
-            if (selected) {
-                val moreLabel = stringResource(R.string.action_more)
-                Box(
-                    modifier = Modifier
-                        .padding(start = 4.dp)
-                        .glassPopupAnchor(
-                            anchor = moreAnchor,
-                            cornerRadius = 14.dp,
-                        )
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = moreLabel,
-                        ) {
-                            showActionMenu = true
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = MiuixIcons.Glass.More,
-                        contentDescription = moreLabel,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .glassPopupAnchorContent(moreAnchor),
-                        tint = summaryColor,
-                    )
-                }
-            }
+            // era: 去掉会话标题后的竖排 ⋯ 图标（长按已能弹菜单，避免入口重复）
         }
 
         // 将选中指示条放在左内边距留白区，普通与角色会话共用同一套选中反馈语言与左对齐节奏。
@@ -942,32 +911,15 @@ private fun ConversationHistoryRow(
                 },
             )
         }
+        // era: 菜单统一起在长按位置弹出（不再依赖选中行的 ⋯ 锚点）
         TopLayer {
-            if (selected) {
-                GlassTransformPopup(
-                    show = showActionMenu,
-                    onDismissRequest = { showActionMenu = false },
-                    anchor = moreAnchor,
-                    backdrop = overlayBackdrop,
-                    anchorContent = {
-                        Icon(
-                            imageVector = MiuixIcons.Glass.More,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = summaryColor,
-                        )
-                    },
-                    content = menuContent,
-                )
-            } else {
-                GlassPopup(
-                    show = showActionMenu,
-                    onDismissRequest = { showActionMenu = false },
-                    anchorBounds = rowBounds,
-                    backdrop = overlayBackdrop,
-                    content = menuContent,
-                )
-            }
+            GlassPopup(
+                show = showActionMenu,
+                onDismissRequest = { showActionMenu = false },
+                anchorBounds = rowBounds,
+                backdrop = overlayBackdrop,
+                content = menuContent,
+            )
         }
     }
 }

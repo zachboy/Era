@@ -186,11 +186,8 @@ internal fun ConversationPaneTopBar(
                 .height(ConversationPanelMetrics.TopBarHeight),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // era: 去掉顶栏新建会话按钮（新建入口在页签行/底部，避免重复）
             PaneBrandHeader(modifier = Modifier.weight(1f))
-            PaneNewChatButton(
-                backdrop = backdrop,
-                onClick = onNewConversation,
-            )
         }
     }
 }
@@ -220,27 +217,6 @@ private fun PaneBrandHeader(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PaneNewChatButton(
-    backdrop: Backdrop?,
-    onClick: () -> Unit,
-) {
-    val description = stringResource(R.string.action_new_conversation)
-    val colors = MiuixTheme.colorScheme
-    GlassIconButton(
-        onClick = onClick,
-        backdrop = backdrop,
-        size = GlassTopAppBarDefaults.ButtonSize,
-    ) {
-        Icon(
-            imageVector = MiuixIcons.Glass.NewMessage,
-            contentDescription = description,
-            modifier = Modifier.size(28.dp),
-            tint = colors.onSurface,
-        )
-    }
-}
-
-@Composable
 internal fun ConversationPaneBottomDock(
     query: String,
     isRevealed: Boolean,
@@ -252,6 +228,8 @@ internal fun ConversationPaneBottomDock(
     onOpenSettings: () -> Unit,
     // era: 点开搜索框即通知上层切搜索视图（默认空实现，不影响其它调用点）
     onEnterSearchView: () -> Unit = {},
+    // era: 搜索框展开状态回传 Panel，用于同步切搜索视图
+    onSearchExpandedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // 仅在侧边栏实际展开且当前窗口持有焦点时避让 IME，防止弹窗或主聊天页键盘触发侧栏重排。
@@ -294,6 +272,8 @@ internal fun ConversationPaneBottomDock(
     }
 
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
+    // era: 搜索框展开状态同步给 Panel
+    LaunchedEffect(searchExpanded) { onSearchExpandedChange(searchExpanded) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val setSearchExpanded: (Boolean) -> Unit = { expanded ->

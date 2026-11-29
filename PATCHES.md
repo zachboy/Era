@@ -119,3 +119,10 @@
 - UI 层：ConversationPanePanel 整段用旧 v4（超集，含分组标题 15sp SemiBold）；ChoiceChip 加 emphasized；Scaffold/AgentAppShell 加 12 个分类/批量/排序/onEnterSearchView 回调透传；Chrome 加 onEnterSearchView；AppRoot 加 4 状态+12 接线+4 对话框（分类新建重命名/删除/删除含对话/移动到分类）+ CategoryInputTarget。
 - 字符串：18 条 ui_sidebar_* 三语。
 - 未做（下一版）：点击直达命中行已有（selectConversation 内触发 jumpToSearchHit），但仅高亮整条消息、未改 markdown 渲染栈逐块定位。
+
+
+## era.11（4.0.0-era.11 / versionCode 2026112816）侧栏三处微调
+
+- 去掉侧栏顶栏的新建会话按钮（ConversationPaneChrome.ConversationPaneTopBar 里删 PaneNewChatButton + 函数定义）；新建入口仍在页签行"新建"和底部。
+- 去掉会话标题后的竖排 ⋯ 图标（ConversationPanePanel.ConversationHistoryRow 里删 selected 时的 More 按钮）；会话操作改长按行弹出（combinedClickable onLongClick 早已存在），菜单统一改 GlassPopup(anchorBounds=rowBounds)，删除 GlassTransformPopup/moreAnchor/glassPopupAnchor 相关分支与 import。
+- 修复搜索框展开不同步切搜索视图：3.4.4 靠 Chrome 的 onSearchExpandedChange 回传，v4 缺此链。Chrome 加 onSearchExpandedChange 参数 + LaunchedEffect(searchExpanded) 回传，Panel 传 onSearchExpandedChange={searchExpanded=it}。点搜索框 → 键盘弹出 + Panel searchActive=true → 列表切"输入关键词搜索"视图。
