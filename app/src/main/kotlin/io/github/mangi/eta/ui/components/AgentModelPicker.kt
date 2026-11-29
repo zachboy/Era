@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import io.github.mangi.eta.R
 import io.github.mangi.eta.ui.app.LocalGlassPageBackdrop
@@ -495,6 +496,8 @@ internal fun GlassModelPopupItem(
     summary: String?,
     selected: Boolean,
     onClick: () -> Unit,
+    /** era: 紧凑模式（输入栏模型弹窗用）：更小的字号与图标、更紧的行距。 */
+    compact: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -511,7 +514,7 @@ internal fun GlassModelPopupItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = GlassPopupDefaults.ItemMinHeight)
+            .heightIn(min = if (compact) 34.dp else GlassPopupDefaults.ItemMinHeight)
             .padding(horizontal = GlassPopupDefaults.ItemPressInset)
             .drawBehind {
                 drawRoundRect(
@@ -527,20 +530,21 @@ internal fun GlassModelPopupItem(
             )
             .padding(
                 horizontal = GlassPopupDefaults.ItemPaddingHorizontal - GlassPopupDefaults.ItemPressInset,
-                vertical = GlassPopupDefaults.ItemPaddingVertical,
+                vertical = if (compact) 6.dp else GlassPopupDefaults.ItemPaddingVertical,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ModelBrandMark(
             modelId = model.modelId,
             sourceType = model.providerSourceType,
-            size = 20.dp,
+            size = if (compact) 16.dp else 20.dp,
         )
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(if (compact) 8.dp else 10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = model.displayName,
-                fontSize = MiuixTheme.textStyles.body1.fontSize,
+                fontSize = if (compact) 12.sp else MiuixTheme.textStyles.body1.fontSize,
+                lineHeight = if (compact) 16.sp else TextUnit.Unspecified,
                 fontWeight = FontWeight.Medium,
                 color = textColor,
                 maxLines = 1,
