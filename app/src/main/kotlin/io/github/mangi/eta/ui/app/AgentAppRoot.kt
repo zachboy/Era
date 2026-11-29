@@ -202,6 +202,8 @@ fun AgentAppRoot(
     var conversationDeleteTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var conversationExportTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var messageDeleteTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
+    // era: 回滚确认目标
+    var messageRollbackTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
     var messageRegenerateTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
     val conversationExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/markdown"),
@@ -451,6 +453,12 @@ fun AgentAppRoot(
                                         is AgentHomeAction.DeleteMessage -> {
                                             agentState.messageRevisionImpact(action.id)?.let { impact ->
                                                 messageDeleteTarget = MessageMutationTarget(action.id, impact.laterTurnCount)
+                                            }
+                                        }
+                                        // era: 回滚到此处
+                                        is AgentHomeAction.RollbackToMessage -> {
+                                            agentState.messageRevisionImpact(action.id)?.let { impact ->
+                                                messageRollbackTarget = MessageMutationTarget(action.id, impact.laterTurnCount)
                                             }
                                         }
                                         is AgentHomeAction.RegenerateMessage -> {
@@ -993,6 +1001,33 @@ fun AgentAppRoot(
                     agentState.deleteConversation(conversation.id)
                 }
                 conversationDeleteTarget = null
+            },
+        )
+    }
+
+    // era: 回滚到此处确认框（复用原生 GlassDialog + destructive 标红）
+    var retainedRollback by remember { mutableStateOf<MessageMutationTarget?>(null) }
+    messageRollbackTarget?.let { retainedRollback = it }
+    val rollbackSummary = retainedRollback?.let { target ->
+        stringResource(R.string.message_action_rollback_confirm, target.laterTurnCount + 1)
+    }
+    GlassDialog(
+        show = messageRollbackTarget != null,
+        backdrop = sceneBackdrop,
+        title = stringResource(R.string.message_action_rollback),
+        summary = rollbackSummary,
+        onDismissRequest = { messageRollbackTarget = null },
+        onDismissFinished = { if (messageRollbackTarget == null) retainedRollback = null },
+    ) {
+        DialogActions(
+            confirmText = stringResource(R.string.message_action_rollback),
+            destructive = true,
+            onCancel = { messageRollbackTarget = null },
+            onConfirm = {
+                retainedRollback?.let { target ->
+                    agentState.rollbackToMessage(target.messageId)
+                }
+                messageRollbackTarget = null
             },
         )
     }

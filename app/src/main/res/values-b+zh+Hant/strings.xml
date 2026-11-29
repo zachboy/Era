@@ -1481,4 +1481,21 @@
   <string name="workspace_browser_save">保存</string>
   <string name="workspace_browser_too_large">檔案超过 2MB，已改用外部应用開啟</string>
   <string name="workspace_browser_up">上一级</string>
+  <!-- era: era.6 消息操作 -->
+  <string name="message_action_rollback">回滾到此處</string>
+  <string name="message_action_rollback_confirm">將刪除這條及之後的 %1$d 條訊息，並把提問內容放回輸入框。</string>
+  <string name="message_action_info">訊息資訊</string>
+  <string name="message_info_time">時間</string>
+  <string name="message_info_chars">字數</string>
+  <string name="message_info_tokens">Token</string>
+  <string name="message_info_input">輸入 %1$s</string>
+  <string name="message_info_output">輸出 %1$s</string>
+  <string name="message_info_cached">快取 %1$s</string>
+  <string name="message_info_perf">效能</string>
+  <string name="message_info_ttft">首字 %1$s</string>
+  <string name="message_info_duration">耗時 %1$s</string>
+  <string name="selection_copy_title">分層複製</string>
+  <string name="selection_copy_hint">逐段複製，或在任意段落內拖選文字。</string>
+  <string name="selection_copy_all">複製全部</string>
+  <string name="selection_copy_segments_hint">已按段落拆分，可單獨複製每一段。</string>
 </resources>

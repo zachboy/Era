@@ -278,6 +278,8 @@ internal fun ChatMessageItem(
     isEditing: Boolean = false,
     onEditMessage: (String) -> Unit = {},
     onDeleteMessage: (String) -> Unit = {},
+    // era: 回滚到此处
+    onRollbackMessage: (String) -> Unit = {},
     onRegenerateMessage: (String) -> Unit = {},
     onBranchMessage: (String) -> Unit = {},
     onSelectReplyCandidate: (String, Int) -> Unit = { _, _ -> },
@@ -291,6 +293,8 @@ internal fun ChatMessageItem(
             isEditing = isEditing,
             onEdit = { onEditMessage(message.id) },
             onDelete = { onDeleteMessage(message.id) },
+            // era: 回滚到此处
+            onRollback = { onRollbackMessage(message.id) },
             modifier = modifier,
         )
         is AgentMessageUi -> AgentMessageBlock(
@@ -304,6 +308,8 @@ internal fun ChatMessageItem(
             onBranch = { onBranchMessage(message.id) },
             messageActionsEnabled = messageActionsEnabled,
             onDelete = { onDeleteMessage(message.id) },
+            // era: 回滚到此处
+            onRollback = { onRollbackMessage(message.id) },
             onRegenerate = { onRegenerateMessage(message.id) },
             onEdit = { onEditMessage(message.id) },
             onSelectCandidate = { onSelectReplyCandidate(message.id, it) },
@@ -384,6 +390,8 @@ private fun UserMessageBubble(
     isEditing: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    // era: 回滚到此处
+    onRollback: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     @Suppress("DEPRECATION")
@@ -408,6 +416,10 @@ private fun UserMessageBubble(
     val imagePreviewer = LocalChatImagePreviewer.current
     val hasTextBubble = visiblePrompt.references.isNotEmpty() || visiblePrompt.request.isNotBlank()
     val canCopy = message.content.isNotBlank()
+    // era: 用户消息 ⋯菜单 / 分层复制 / 信息面板
+    var showUserMenu by remember { mutableStateOf(false) }
+    var showSelectionCopy by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }
     val bubbleContent: @Composable () -> Unit = {
         if (visiblePrompt.references.isNotEmpty()) {
             SentFileReferenceFlow(
@@ -449,7 +461,10 @@ private fun UserMessageBubble(
                 bottom = if (assistantOverlay) 4.dp else 6.dp,
             ),
         horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        // era: 用户消息下方常驻 ⋯ 入口 + 长按 tooltip 保留
+        Column(horizontalAlignment = Alignment.End) {
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
                 positioning = TooltipAnchorPosition.Below,
@@ -547,6 +562,28 @@ private fun UserMessageBubble(
                 }
             }
         }
+        // era: 用户消息 ⋯按钮（玻璃弹窗，自动翻转定位，不遮按钮）
+        MessageActionMenu(
+            expanded = showUserMenu,
+            onExpandedChange = { showUserMenu = it },
+            canCopy = canCopy,
+            canEdit = true,
+            onCopy = { showSelectionCopy = true },
+            onEdit = onEdit,
+            onDelete = onDelete,
+            onRollback = onRollback,
+            onBranch = null,
+            onInfo = { showInfo = true },
+            onReadAloud = null,
+        )
+        }
+    }
+    // era: 分层复制 / 信息面板
+    if (showSelectionCopy) {
+        SelectionCopyDialog(text = message.content, onDismiss = { showSelectionCopy = false })
+    }
+    if (showInfo) {
+        MessageInfoDialog(content = message.content, usage = null, onDismiss = { showInfo = false })
     }
 }
 
@@ -837,15 +874,17 @@ private fun AgentMessageBlock(
     onBranch: () -> Unit = {},
     messageActionsEnabled: Boolean,
     onDelete: () -> Unit,
+    // era: 回滚到此处
+    onRollback: () -> Unit = {},
     onRegenerate: () -> Unit,
     onEdit: () -> Unit = {},
     onSelectCandidate: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    @Suppress("DEPRECATION")
-    val clipboardManager = LocalClipboardManager.current
-    val haptic = LocalHapticFeedback.current
-    var copied by remember(message.id) { mutableStateOf(false) }
+    // era: 助手消息 ⋯菜单 / 分层复制 / 信息面板（复制改分层后不再直接写剪贴板）
+    var showAgentMenu by remember { mutableStateOf(false) }
+    var showSelectionCopy by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }
     val keepStreamingMarkdown = remember(message.id) { message.isStreaming }
     DisposableEffect(retainedStreamingState) {
         retainedStreamingState?.attachContent()
@@ -868,13 +907,6 @@ private fun AgentMessageBlock(
     LaunchedEffect(retainedStreamingState, revealComplete, message.content) {
         retainedStreamingState?.revealedContent = message.content.takeIf { revealComplete }
     }
-    LaunchedEffect(copied) {
-        if (copied) {
-            kotlinx.coroutines.delay(1_400)
-            copied = false
-        }
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -945,36 +977,17 @@ private fun AgentMessageBlock(
                     .offset(x = -AnswerActionCenterOffset)
                     .padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                // era: 常驻按钮间隙收紧
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
             ) {
+                // era: 复制改为分层复制弹窗
                 AnswerActionButton(
-                    icon = if (copied) ChatActionIcons.Check else ChatActionIcons.Copy,
-                    contentDescription = stringResource(
-                        if (copied) R.string.copy_copied else R.string.copy_answer,
-                    ),
-                    onClick = {
-                        @Suppress("DEPRECATION")
-                        clipboardManager.setText(AnnotatedString(message.content))
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        copied = true
-                    },
-                    tint = if (copied) MiuixTheme.colorScheme.primary else null,
+                    icon = ChatActionIcons.Copy,
+                    contentDescription = stringResource(R.string.copy_answer),
+                    // era: 打开分层复制
+                    onClick = { showSelectionCopy = true },
                 )
-                if (allowSpeech) SpeechReadAloudButton(message.id, message.content)
                 if (showMessageActions) {
-                    if (message.characterEditable) {
-                        TooltipBox(
-                            text = stringResource(R.string.chat_edit_character_reply),
-                            enabled = messageActionsEnabled,
-                        ) {
-                            AnswerActionButton(
-                                icon = ChatActionIcons.Edit,
-                                contentDescription = stringResource(R.string.chat_edit_character_reply),
-                                onClick = onEdit,
-                                enabled = messageActionsEnabled,
-                            )
-                        }
-                    }
                     TooltipBox(text = stringResource(R.string.ui_regenerate_2e1905), enabled = messageActionsEnabled) {
                         AnswerActionButton(
                             icon = ChatActionIcons.Refresh,
@@ -990,16 +1003,6 @@ private fun AgentMessageBlock(
                             onClick = onDelete,
                             enabled = messageActionsEnabled,
                         )
-                    }
-                    if (showBranchAction) {
-                        TooltipBox(text = stringResource(R.string.conversation_branch)) {
-                            AnswerActionButton(
-                                icon = ChatActionIcons.Branch,
-                                contentDescription = stringResource(R.string.conversation_branch),
-                                onClick = onBranch,
-                                enabled = messageActionsEnabled,
-                            )
-                        }
                     }
                     if (!assistantOverlay && message.usage != null && message.usage.hasPerformanceStats) {
                         TurnStatsPill(
@@ -1017,14 +1020,36 @@ private fun AgentMessageBlock(
                         )
                     }
                 }
+                // era: 助手消息 ⋯按钮（玻璃弹窗）
+                MessageActionMenu(
+                    expanded = showAgentMenu,
+                    onExpandedChange = { showAgentMenu = it },
+                    canCopy = message.content.isNotBlank(),
+                    canEdit = message.characterEditable,
+                    onCopy = { showSelectionCopy = true },
+                    onEdit = onEdit,
+                    onDelete = onDelete,
+                    onRollback = onRollback,
+                    onBranch = if (showBranchAction) onBranch else null,
+                    onInfo = { showInfo = true },
+                    onReadAloud = if (allowSpeech) { { /* era: TTS 本体后加 */ } } else null,
+                )
             }
         }
+    }
+    // era: 分层复制 / 信息面板
+    if (showSelectionCopy) {
+        SelectionCopyDialog(text = message.content, onDismiss = { showSelectionCopy = false })
+    }
+    if (showInfo) {
+        MessageInfoDialog(content = message.content, usage = message.usage, onDismiss = { showInfo = false })
     }
 }
 
 /** 思考卡片与运行记录等全宽描边卡片共用的圆角与描边强度，相邻时轮廓一致。 */
 private val ChatCardCorner = 12.dp
 private const val ChatCardOutlineAlpha = 0.5f
+
 
 /** 回答操作按钮的紧凑触控尺寸（28.dp 盒 + 16.dp 图标）；行整体左移 6.dp 对齐正文左边缘。 */
 internal val AnswerActionSize = 28.dp

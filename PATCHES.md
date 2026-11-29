@@ -66,3 +66,14 @@
 - 首页顶栏改为 3.4.4 自绘纯色：`surface` + `statusBars` + 52dp + 12dp，移除玻璃/渐进模糊。
 - `Scaffold` 显式 `containerColor = surface`；工作区根层保持 `topInset` 透明，不遮盖顶栏。
 - 最右 ⋯ 改为「透明 glassPopupAnchor 空壳（floating=false）+ Miuix IconButton」，去掉玻璃材质与回弹残影。
+
+
+## era.6（4.0.0-era.6 / versionCode 2026112811）消息操作/菜单
+
+- 回滚到此处：复用 v4 原生 `messageRevisionImpact` + `AgentConversationRevisionReducer.boundary/deleteFromTurn`；新增 `AgentAppState.rollbackToMessage`（删该轮及之后 + 把提问/图片/文件引用回填输入框 + 聚焦，不重发）。新增 `AgentHomeAction.RollbackToMessage`，AppRoot 加标红 destructive GlassDialog 确认框，HomeScreen→AgentChatBody→ChatMessageItem 逐层透传 `onRollbackMessage`。
+- ⋯菜单：新增 `MessageActionMenu.kt`（照抄 ConversationPanePanel 的 ⋯按钮 + `GlassTransformPopup` 常驻+show 范式；锚点自动定位、随屏幕位置自动翻转不遮按钮、原生动画）。条目：复制(分层)/编辑/朗读(占位)/分叉/回滚(标红 error)/信息/删除(标红)。图标用上游原版 `MiuixIcons.Glass.*`（More/Copy/Edit/VolumeUp/Reply/Refresh/Info/Delete），与玻璃弹窗同一套视觉。
+- 助手常驻行收敛为：复制(开分层复制)/刷新/删除三个，间隙 0.dp 收紧；保留原版性能胶囊 TurnStatsPill、候选切换器、⋯按钮。朗读/编辑/分叉移入 ⋯菜单；朗读 TTS 本体留后续项目（菜单项为占位、点击无副作用）。
+- 分层复制：整份搬 `SelectionCopyDialog.kt`（按空行切段、逐段可拖选+单段复制、复制全部、1400ms 复位），Miuix WindowDialog，只改包到 ui.components.chat。
+- 信息面板：整份搬 `MessageInfoDialog.kt`（时间/字数/token/性能），TPS 行改用同包 `formatTokensPerSecond`，内联 `compactStatTokens` 避免跨文件 private 不可见。v4 UI 消息模型无 createdAt，时间行自动省略（数据层 era.2 已加 created_at，UI 未贯通）。
+- 三语 strings 各加 16 条（selection_copy_* / message_action_* / message_info_*）。
+- 未做：朗读 TTS 本体、导航跳转精确行、侧栏分类/排序/搜索、完成通知。

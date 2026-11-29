@@ -174,6 +174,8 @@ internal fun AgentChatBody(
     onEditMessage: (String) -> Unit,
     onCancelMessageEdit: () -> Unit,
     onDeleteMessage: (String) -> Unit,
+    // era: 回滚到此处
+    onRollbackMessage: (String) -> Unit = {},
     onRegenerateMessage: (String) -> Unit,
     onBranchMessage: (String) -> Unit,
     onSelectReplyCandidate: (String, Int) -> Unit,
@@ -301,6 +303,8 @@ internal fun AgentChatBody(
             onEditMessage = onEditMessage,
             onCancelMessageEdit = onCancelMessageEdit,
             onDeleteMessage = onDeleteMessage,
+            // era: 回滚到此处
+            onRollbackMessage = onRollbackMessage,
             onRegenerateMessage = onRegenerateMessage,
             onBranchMessage = onBranchMessage,
             onSelectReplyCandidate = onSelectReplyCandidate,
@@ -362,6 +366,8 @@ private fun AgentChatScaffold(
     onEditMessage: (String) -> Unit,
     onCancelMessageEdit: () -> Unit,
     onDeleteMessage: (String) -> Unit,
+    // era: 回滚到此处
+    onRollbackMessage: (String) -> Unit = {},
     onRegenerateMessage: (String) -> Unit,
     onBranchMessage: (String) -> Unit,
     onSelectReplyCandidate: (String, Int) -> Unit,
@@ -452,6 +458,8 @@ private fun AgentChatScaffold(
                     onOpenBrowser = onOpenBrowser,
                     onEditMessage = onEditMessage,
                     onDeleteMessage = onDeleteMessage,
+                    // era: 回滚到此处
+                    onRollbackMessage = onRollbackMessage,
                     onRegenerateMessage = onRegenerateMessage,
                     onBranchMessage = onBranchMessage,
                     onSelectReplyCandidate = onSelectReplyCandidate,
@@ -487,6 +495,8 @@ internal fun AgentConversationMessages(
     onOpenBrowser: () -> Unit = {},
     onEditMessage: (String) -> Unit = {},
     onDeleteMessage: (String) -> Unit = {},
+    // era: 回滚到此处
+    onRollbackMessage: (String) -> Unit = {},
     onRegenerateMessage: (String) -> Unit = {},
     onBranchMessage: (String) -> Unit = {},
     onSelectReplyCandidate: (String, Int) -> Unit = { _, _ -> },
@@ -835,6 +845,8 @@ internal fun AgentConversationMessages(
                                 isEditing = message.id == editTargetMessageId,
                                 onEditMessage = onEditMessage,
                                 onDeleteMessage = onDeleteMessage,
+                                // era: 回滚到此处
+                                onRollbackMessage = onRollbackMessage,
                                 onRegenerateMessage = onRegenerateMessage,
                                 onSelectReplyCandidate = onSelectReplyCandidate,
                                 onEditGeneratedImage = if (!assistantOverlay) onEditGeneratedImage else null,

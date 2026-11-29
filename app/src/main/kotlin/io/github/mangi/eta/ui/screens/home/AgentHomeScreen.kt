@@ -91,6 +91,8 @@ internal fun AgentHomeScreen(
                     onEditMessage = { id -> onAction(AgentHomeAction.EditMessage(id)) },
                     onCancelMessageEdit = { onAction(AgentHomeAction.CancelMessageEdit) },
                     onDeleteMessage = { id -> onAction(AgentHomeAction.DeleteMessage(id)) },
+                    // era: 回滚到此处
+                    onRollbackMessage = { id -> onAction(AgentHomeAction.RollbackToMessage(id)) },
                     onRegenerateMessage = { id -> onAction(AgentHomeAction.RegenerateMessage(id)) },
                     onBranchMessage = { id ->
                         conversationKey?.let { onAction(AgentHomeAction.BranchConversation(it, id)) }
