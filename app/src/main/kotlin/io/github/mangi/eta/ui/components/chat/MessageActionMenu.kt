@@ -2,6 +2,10 @@ package io.github.mangi.eta.ui.components.chat
 
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -9,6 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -17,11 +25,11 @@ import io.github.mangi.eta.ui.components.TopLayer
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.glass.GlassTransformPopup
-import top.yukonga.miuix.kmp.glass.glassPopupAnchor
-import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.GlassPopupSizing
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorRow
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.glass.More
@@ -34,8 +42,9 @@ import top.yukonga.miuix.kmp.icon.glass.Info
 import top.yukonga.miuix.kmp.icon.glass.Delete
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-// era: 消息 ⋯菜单（照抄 ConversationPanePanel 的 ⋯按钮 + GlassTransformPopup 原生范式）
-// 弹窗锚点自动定位、按屏幕位置自动向上/向下翻转，不遮按钮，动画为原生内置动画。
+// era: 消息 ⋯菜单（照抄 era.5 顶栏无残影范式：glassPopupAnchorRow + GlassDropdownPopup）
+// 只登记锚点坐标不画锚点材质 -> 关闭无残影；锚点取按钮下沿 -> 菜单不遮按钮；
+// GlassDropdownPopup 内部按 bounds 自动上/下翻转，动画为原生内置。
 @Composable
 internal fun MessageActionMenu(
     expanded: Boolean,
@@ -54,36 +63,39 @@ internal fun MessageActionMenu(
     val overlayBackdrop = currentGlassOverlayBackdrop()
     val moreLabel = stringResource(R.string.action_more)
     val tint = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    var moreBounds by remember { mutableStateOf(Rect.Zero) }
+    val density = LocalDensity.current
+    // era: 弹窗锚点放在按钮下沿（下移 6dp），避免盖住按钮
+    val popupAnchorBounds = remember(moreBounds, density) {
+        val gap = with(density) { 6.dp.toPx() }
+        Rect(moreBounds.left, moreBounds.bottom + gap, moreBounds.right, moreBounds.bottom + gap)
+    }
     Box(
         modifier = Modifier
             .size(AnswerActionSize)
-            .glassPopupAnchor(anchor = moreAnchor, cornerRadius = 8.dp)
+            .glassPopupAnchorRow(moreAnchor)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClickLabel = moreLabel) { onExpandedChange(true) },
+            .clickable(role = Role.Button, onClickLabel = moreLabel) { onExpandedChange(true) }
+            .onGloballyPositioned { moreBounds = it.boundsInWindow() },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = MiuixIcons.Glass.More,
             contentDescription = moreLabel,
-            modifier = Modifier.size(16.dp).glassPopupAnchorContent(moreAnchor),
+            modifier = Modifier.size(16.dp),
             tint = tint.copy(alpha = 0.72f),
         )
     }
     if (overlayBackdrop != null) {
         TopLayer {
-            GlassTransformPopup(
+            GlassDropdownPopup(
                 show = expanded,
                 onDismissRequest = { onExpandedChange(false) },
+                anchorBounds = popupAnchorBounds,
                 anchor = moreAnchor,
                 backdrop = overlayBackdrop,
-                anchorContent = {
-                    Icon(
-                        imageVector = MiuixIcons.Glass.More,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = tint,
-                    )
-                },
+                sizing = GlassPopupSizing(),
+                visuals = GlassPopupDefaults.visuals(),
             ) {
                 if (canCopy) {
                     GlassPopupItem(text = stringResource(R.string.ui_copy_4edd1d), icon = MiuixIcons.Glass.Copy, onClick = {

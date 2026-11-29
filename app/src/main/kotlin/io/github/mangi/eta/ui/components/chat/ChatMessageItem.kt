@@ -562,20 +562,46 @@ private fun UserMessageBubble(
                 }
             }
         }
-        // era: 用户消息 ⋯按钮（玻璃弹窗，自动翻转定位，不遮按钮）
-        MessageActionMenu(
-            expanded = showUserMenu,
-            onExpandedChange = { showUserMenu = it },
-            canCopy = canCopy,
-            canEdit = true,
-            onCopy = { showSelectionCopy = true },
-            onEdit = onEdit,
-            onDelete = onDelete,
-            onRollback = onRollback,
-            onBranch = null,
-            onInfo = { showInfo = true },
-            onReadAloud = null,
-        )
+        // era: 用户消息常驻按钮行（复制/编辑/删除/⋯），照 3.4.4 效果
+        if (actionsEnabled) {
+            Row(
+                modifier = Modifier.padding(top = 2.dp, end = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                AnswerActionButton(
+                    icon = ChatActionIcons.Copy,
+                    contentDescription = stringResource(R.string.ui_copy_4edd1d),
+                    onClick = { showSelectionCopy = true },
+                    enabled = canCopy,
+                )
+                AnswerActionButton(
+                    icon = ChatActionIcons.Edit,
+                    contentDescription = stringResource(R.string.ui_edit_a7f814),
+                    onClick = onEdit,
+                    enabled = actionsEnabled,
+                )
+                AnswerActionButton(
+                    icon = ChatActionIcons.Trash,
+                    contentDescription = stringResource(R.string.ui_delete_3755f5),
+                    onClick = onDelete,
+                    enabled = actionsEnabled,
+                )
+                MessageActionMenu(
+                    expanded = showUserMenu,
+                    onExpandedChange = { showUserMenu = it },
+                    canCopy = canCopy,
+                    canEdit = true,
+                    onCopy = { showSelectionCopy = true },
+                    onEdit = onEdit,
+                    onDelete = onDelete,
+                    onRollback = onRollback,
+                    onBranch = null,
+                    onInfo = { showInfo = true },
+                    onReadAloud = null,
+                )
+            }
+        }
         }
     }
     // era: 分层复制 / 信息面板
@@ -963,8 +989,8 @@ private fun AgentMessageBlock(
 
         // 回答显现完成后才出现操作行；淡入展开避免贴底滚动时整页突然跳动一行高度。
         AnimatedVisibility(
-            visible = showCopyAction &&
-                !message.isStreaming &&
+            // era: 常驻操作行不再依赖 showCopyAction，保证每条助手消息都有复制/刷新/删除/⋯
+            visible = !message.isStreaming &&
                 message.content.isNotBlank() &&
                 revealComplete,
             enter = fadeIn(tween(160)) + expandVertically(tween(160), expandFrom = Alignment.Top),
@@ -977,8 +1003,7 @@ private fun AgentMessageBlock(
                     .offset(x = -AnswerActionCenterOffset)
                     .padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                // era: 常驻按钮间隙收紧
-                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 // era: 复制改为分层复制弹窗
                 AnswerActionButton(
@@ -987,8 +1012,8 @@ private fun AgentMessageBlock(
                     // era: 打开分层复制
                     onClick = { showSelectionCopy = true },
                 )
-                if (showMessageActions) {
-                    TooltipBox(text = stringResource(R.string.ui_regenerate_2e1905), enabled = messageActionsEnabled) {
+                // era: 刷新/删除常驻显示（不再受 showMessageActions 限制）
+                TooltipBox(text = stringResource(R.string.ui_regenerate_2e1905), enabled = messageActionsEnabled) {
                         AnswerActionButton(
                             icon = ChatActionIcons.Refresh,
                             contentDescription = stringResource(R.string.ui_regenerate_reply_84a7d9),
@@ -1010,15 +1035,14 @@ private fun AgentMessageBlock(
                             modifier = Modifier.padding(start = 4.dp),
                         )
                     }
-                    if (message.characterEditable && message.candidateCount > 1) {
-                        Spacer(Modifier.weight(1f))
-                        CandidateSwitcher(
-                            selected = message.selectedCandidate,
-                            count = message.candidateCount,
-                            enabled = messageActionsEnabled,
-                            onSelect = onSelectCandidate,
-                        )
-                    }
+                if (message.characterEditable && message.candidateCount > 1) {
+                    Spacer(Modifier.weight(1f))
+                    CandidateSwitcher(
+                        selected = message.selectedCandidate,
+                        count = message.candidateCount,
+                        enabled = messageActionsEnabled,
+                        onSelect = onSelectCandidate,
+                    )
                 }
                 // era: 助手消息 ⋯按钮（玻璃弹窗）
                 MessageActionMenu(

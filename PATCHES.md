@@ -77,3 +77,13 @@
 - 信息面板：整份搬 `MessageInfoDialog.kt`（时间/字数/token/性能），TPS 行改用同包 `formatTokensPerSecond`，内联 `compactStatTokens` 避免跨文件 private 不可见。v4 UI 消息模型无 createdAt，时间行自动省略（数据层 era.2 已加 created_at，UI 未贯通）。
 - 三语 strings 各加 16 条（selection_copy_* / message_action_* / message_info_*）。
 - 未做：朗读 TTS 本体、导航跳转精确行、侧栏分类/排序/搜索、完成通知。
+
+
+## era.7（4.0.0-era.7 / versionCode 2026112812）常驻按钮行修复 + ⋯弹窗去残影
+
+- 修复 era.6「常驻只剩 ⋯」：根因是助手常驻行套在 showMessageActions（仅每轮最终结果 true）+ AnimatedVisibility 依赖 showCopyAction，导致普通消息整行不显示。
+  - 用户消息：气泡下方补回 4 个常驻按钮「复制(分层)/编辑/删除/⋯」，Row spacedBy 2dp（照 3.4.4 效果），长按 tooltip 保留。
+  - 助手消息：AnimatedVisibility 不再依赖 showCopyAction；复制/刷新/删除从 showMessageActions 块移出为常驻；保留性能胶囊 TurnStatsPill、候选切换器、⋯；间距恢复 2dp；不加 TTS（照参考截图）。
+- 修复 ⋯弹窗遮按钮 + 关闭残影：根因 era.6 用 glassPopupAnchor（挂按钮本体、画锚点材质）+ GlassTransformPopup，锚点=按钮矩形→菜单盖按钮、关闭留材质残影。
+  - 重写 MessageActionMenu：照 era.5 顶栏验证过的无残影范式——glassPopupAnchorRow（只登记坐标不画材质）+ onGloballyPositioned 取按钮 bounds + GlassDropdownPopup(anchorBounds=按钮下沿下移 6dp, anchor=moreAnchor)。锚点在按钮下方→不遮按钮；GlassDropdownPopup 内部按 bounds 自动上/下翻转；关闭无残影；原生动画。
+  - 菜单项不变：复制(分层)/编辑/朗读(占位)/分叉/回滚(标红)/信息/删除(标红)，图标仍 MiuixIcons.Glass.*。
