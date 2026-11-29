@@ -99,3 +99,10 @@
   - 调用点：ChatMessageItem 两处 MessageInfoDialog 传 createdAt = message.createdAt。历史消息（DB 已有值）与新消息都能显示时间。
 - 弹窗不遮按钮：根因 era.7 传"⋯按钮下沿一条零高度线"作 anchorBounds，GlassDropdownPopup 向上翻转时弹窗底边贴着按钮底部、盖住整排常驻按钮。改为传按钮完整矩形并向四周外扩 4dp，库向上/向下翻转弹窗都落在按钮行之外，不遮挡。
 - 按钮间距：AnswerActionSize 28dp → 26dp（图标仍 16dp），常驻按钮更紧凑。
+
+
+## era.9（4.0.0-era.9 / versionCode 2026112814）弹窗定位回退 + 服务器 fail2ban 修复
+
+- 弹窗遮按钮：era.8 改成"按钮矩形外扩"后上下都遮，反而倒退。根因是 GlassDropdownPopup 在弹窗高于剩余空间时强制挤压/贴边，单个 anchorBounds 无法同时满足上不遮+下不遮。参考 3.4.4 用的是 COUI Menu（v4 已删 COUI 无法搬）；v4 原生 ChatStatsPopover 用 GlassTransformPopup（按钮变形展开、按钮被吸收），与"按钮保留+弹窗在旁边"的诉求不符。结论：受库限制无法两全。
+- 按宁宁决定：退回 era.7 的"按钮下沿一条线"锚点，保证向下展开不遮按钮；清除 era.8 多加的矩形外扩代码，不留多余代码。其余三项（横排省略号/信息面板时间/按钮 26dp）保留。
+- 服务器 fail2ban（非代码）：sshd jail 原 maxretry=4、bantime=1h 且 bantime.increment=true（封禁时间指数增长到 1 周），ignoreip 是旧 IP 223.74.137.120，导致我们动态 IP（112.96.111.52 等）频繁被误封、表现为 SSH 卡 KEXINIT。已改：ignoreip 加当前 IP、maxretry=15、bantime=10m、关闭 increment；只重启 fail2ban 未重启服务器。备份 sshd.local.bak-20261129232636。

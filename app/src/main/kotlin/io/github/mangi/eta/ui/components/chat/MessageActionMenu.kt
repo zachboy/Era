@@ -67,20 +67,11 @@ internal fun MessageActionMenu(
     val tint = MiuixTheme.colorScheme.onSurfaceVariantSummary
     var moreBounds by remember { mutableStateOf(Rect.Zero) }
     val density = LocalDensity.current
-    // era: 传整个按钮矩形并向四周外扩，弹窗向上/向下展开都不会盖住按钮行。
-    // 之前用"按钮下沿一条线"当锚点，库向上翻转时弹窗底边贴着按钮底部，正好盖住整排按钮。
+    // era: 锚点放在按钮下沿下方 6dp 的一条线；弹窗向下展开时落在按钮下方，不遮按钮。
+    // 注：库在弹窗高于剩余空间时会强制翻转/贴边，向上展开无法保证不遮按钮，故只保证向下不遮。
     val popupAnchorBounds = remember(moreBounds, density) {
-        if (moreBounds == Rect.Zero) {
-            moreBounds
-        } else {
-            val pad = with(density) { 4.dp.toPx() }
-            Rect(
-                moreBounds.left - pad,
-                moreBounds.top - pad,
-                moreBounds.right + pad,
-                moreBounds.bottom + pad,
-            )
-        }
+        val gap = with(density) { 6.dp.toPx() }
+        Rect(moreBounds.left, moreBounds.bottom + gap, moreBounds.right, moreBounds.bottom + gap)
     }
     Box(
         modifier = Modifier
