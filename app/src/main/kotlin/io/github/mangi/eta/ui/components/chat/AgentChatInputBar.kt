@@ -143,6 +143,7 @@ internal fun AgentChatInputBar(
     reasoningEffort: ReasoningEffort,
     availableReasoningEfforts: List<ReasoningEffort>,
     modelPickerState: AgentModelPickerUiState,
+    onModelSelected: (String) -> Unit,
     pendingImages: List<PendingImageUi>,
     pendingFileReferences: List<PendingFileReferenceUi>,
     queuedMessages: List<QueuedMessageUi> = emptyList(),
@@ -449,6 +450,7 @@ internal fun AgentChatInputBar(
                         EraModelPickerButton(
                             state = modelPickerState,
                             enabled = !isStreaming,
+                            onModelSelected = onModelSelected,
                         )
                         Spacer(modifier = Modifier.width(2.dp))
 

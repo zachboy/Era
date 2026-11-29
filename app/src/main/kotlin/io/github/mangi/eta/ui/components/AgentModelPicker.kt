@@ -490,7 +490,7 @@ internal fun AgentTopBarChatHeader(
 }
 
 @Composable
-private fun GlassModelPopupItem(
+internal fun GlassModelPopupItem(
     model: AgentModelOptionUi,
     summary: String?,
     selected: Boolean,

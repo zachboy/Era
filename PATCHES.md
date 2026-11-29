@@ -164,3 +164,11 @@
 - 思考 chip 只留图标：`chipContent` 去掉文字与间距，仅 `ic_atom` 15dp；胶囊内边距 10dp → 8dp；读屏语义仍为 `chat_reasoning_effort`。删掉不再使用的 `reasoning_chip_off` / `reasoning_chip_default` 三语文案。
 - 输入栏下方空白可点：`focusRequester` 从 InputBar 提升到 `AgentChatBottomBar`（新增 `focusRequester: FocusRequester?` 参数），底部（10dp + 导航栏高度）加透明点击层 `requestFocus()` + 键盘；同时补回 v3.4.4 的「输入卡片整块可点」（点卡片空白也聚焦）。
 - 最终按钮行：附件 → 思考(图标) … 上下文用量 → 模型 → 发送/停止。
+
+## era.16（4.0.0-era.16 / versionCode 2026112821）模型按钮改为原生小弹窗
+
+- 放弃 era.15 的半屏玻璃面板：删除 `EraModelPickerSheet.kt`、`LocalOpenModelPicker` 及 AppRoot 里的面板状态与渲染。
+- `EraModelPickerButton` 改为自带小弹窗：`GlassTransformPopup`（与思考胶囊同一套，按钮即锚点，`glassPopupAnchor` + `anchorContent` 重绘 logo），`GlassPopupSizing(maxWidth = 264.dp, maxHeight = 380.dp)`。
+- 弹窗内容只有「通道分组标题 + 模型行 + 选中打勾」：不再有搜索框、服务商筛选 chips、"管理配置"行；模型行复用 `GlassModelPopupItem`（该函数由 private 改 internal）。
+- 不做长按跳转（宁宁决定）：不提供长按进服务商列表 / 长按通道分组进通道编辑。
+- 接线：`AgentChatInputBar` / `AgentChatBottomBar` 恢复 `onModelSelected` 透传（Body 已有该参数）。
