@@ -43,15 +43,38 @@ internal class ConversationSummaryProjector(
         pinnedIds: Set<String>,
         searchQuery: String,
         persistedSearchMatches: Set<String>,
+        // era: 会话 → 分类；没有条目表示未归类
+        categoryIdByConversation: Map<String, String> = emptyMap(),
+        // era: 非空时只保留该分类的会话
+        activeCategoryId: String? = null,
+        // era: 0=置顶+更新时间；其它=创建时间
+        sortOrder: Int = 0,
+        // era: 会话创建时间，供「按创建时间」排序
+        createdAtById: Map<String, Long> = emptyMap(),
     ): List<ConversationSummaryUi> {
         val summaries = conversationsById.entries
-            .sortedWith(
-                compareByDescending<Map.Entry<String, AgentChatHomeUiState>> { (id, _) ->
-                    id in pinnedIds
-                }.thenByDescending { (id, _) ->
-                    updatedAt[id] ?: 0L
-                },
-            )
+            .let { entries ->
+                if (sortOrder == 0) {
+                    entries.sortedWith(
+                        compareByDescending<Map.Entry<String, AgentChatHomeUiState>> { (id, _) ->
+                            id in pinnedIds
+                        }.thenByDescending { (id, _) ->
+                            updatedAt[id] ?: 0L
+                        },
+                    )
+                } else {
+                    entries.sortedWith(
+                        compareByDescending<Map.Entry<String, AgentChatHomeUiState>> { (id, _) ->
+                            id in pinnedIds
+                        }.thenByDescending { (id, _) ->
+                            createdAtById[id] ?: 0L
+                        },
+                    )
+                }
+            }
+            .filter { (id, _) ->
+                activeCategoryId.isNullOrBlank() || categoryIdByConversation[id] == activeCategoryId
+            }
             .map { (id, state) ->
                 val lastMessage = state.messages.lastOrNull()
                 ConversationSummaryUi(
@@ -93,6 +116,7 @@ internal class ConversationSummaryProjector(
                         } ?: appContext.getString(R.string.time_recent)
                     },
                     updatedAtMillis = updatedAt[id] ?: 0L,
+                    createdAtMillis = createdAtById[id] ?: 0L, // era
                     mode = ConversationModeUi.Chat,
                     isPinned = id in pinnedIds,
                     characterName = state.roleplay?.characterName ?: state.conversationCharacterName,

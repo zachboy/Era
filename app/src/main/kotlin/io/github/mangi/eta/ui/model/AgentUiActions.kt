@@ -25,6 +25,8 @@ sealed interface AgentHomeAction {
     data object CancelMessageEdit : AgentHomeAction
     data class DeleteMessage(val id: String) : AgentHomeAction
     data class RegenerateMessage(val id: String) : AgentHomeAction
+    // era: 搜索/导航跳转消费完成，通知 State 清掉令牌
+    data object SearchJumpConsumed : AgentHomeAction
     // era: 回滚到此处（删该轮及之后，提问回填输入框，不重发）
     data class RollbackToMessage(val id: String) : AgentHomeAction
     data class BranchConversation(val conversationId: String, val messageId: String) : AgentHomeAction

@@ -21,7 +21,9 @@ import io.github.mangi.eta.data.repository.ConversationSearchRepository
 import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.safeLogType
 import io.github.mangi.eta.core.safeStackTrace
+import io.github.mangi.eta.data.db.ConversationCategoryEntity
 import io.github.mangi.eta.ui.model.AgentChatHomeUiState
+import io.github.mangi.eta.ui.model.CategoryUi
 import io.github.mangi.eta.ui.model.AgentChatMessageUi
 import io.github.mangi.eta.ui.model.AgentMessageUi
 import io.github.mangi.eta.ui.model.ThinkingMessageUi
@@ -118,6 +120,7 @@ internal object AgentConversationStore {
                                     updatedAt = state.updatedAt.takeIf { it != 0L } ?: System.currentTimeMillis(),
                                     modelId = state.modelId,
                                     isPinned = state.isPinned,
+                                    categoryId = stored[id]?.categoryId, // era
                                 )
                                 phase = "write_metadata"
                                 dao.insertConversations(listOf(row))
@@ -328,6 +331,16 @@ internal object AgentConversationStore {
             }
         }
 
+    /** era: 搜索命中摘要（片段 + 首条命中 messageId + 绝对日期 + 额外命中数）。 */
+    internal suspend fun searchConversationHits(
+        context: Context,
+        query: String,
+        matchingNoticeCodes: List<SystemNoticeCode> = emptyList(),
+    ): io.github.mangi.eta.data.repository.ConversationSearchResult =
+        ConversationSearchRepository.searchHits(
+            context, query, matchingNoticeCodes.map { it.wireValue },
+        )
+
     suspend fun searchConversationIds(
         context: Context,
         query: String,
@@ -413,6 +426,82 @@ internal object AgentConversationStore {
                 CharacterSummary(id = id, name = name, avatarPath = avatarPath)
             }
         }
+    }
+
+    /** era: 侧栏分类、归属与创建时间；由 AppState 回填到 UI 状态。 */
+    internal data class CategoryExtras(
+        val categories: List<CategoryUi>,
+        val categoryIds: Map<String, String>,
+        val createdAt: Map<String, Long>,
+    )
+
+    internal suspend fun loadCategories(context: Context): CategoryExtras =
+        withContext(Dispatchers.IO) {
+            val dao = EtaDatabase.get(context.applicationContext).conversationDao()
+            CategoryExtras(
+                categories = dao.categories().map {
+                    CategoryUi(id = it.id, name = it.name, sortOrder = it.sortOrder.toLong())
+                },
+                categoryIds = dao.categoryAssignments().associate { it.id to it.categoryId },
+                createdAt = dao.conversationCreatedAtRows().associate { it.id to it.createdAt },
+            )
+        }
+
+    internal suspend fun createCategory(context: Context, name: String): Unit =
+        withContext(Dispatchers.IO) {
+            val dao = EtaDatabase.get(context.applicationContext).conversationDao()
+            val order = (dao.categories().maxOfOrNull { it.sortOrder } ?: -1) + 1
+            dao.upsertCategory(
+                ConversationCategoryEntity(
+                    id = "cat-" + java.util.UUID.randomUUID().toString().take(12),
+                    name = name,
+                    sortOrder = order,
+                    createdAt = System.currentTimeMillis(),
+                ),
+            )
+        }
+
+    internal suspend fun renameCategory(context: Context, categoryId: String, name: String): Unit =
+        withContext(Dispatchers.IO) {
+            val dao = EtaDatabase.get(context.applicationContext).conversationDao()
+            val current = dao.categories().firstOrNull { it.id == categoryId } ?: return@withContext
+            dao.upsertCategory(current.copy(name = name))
+        }
+
+    /** era: 删除分类行并解除归属；删除会话由 AppState 负责。 */
+    internal suspend fun deleteCategory(context: Context, categoryId: String): Unit =
+        withContext(Dispatchers.IO) {
+            val database = EtaDatabase.get(context.applicationContext)
+            database.withTransaction {
+                val dao = database.conversationDao()
+                dao.clearCategoryAssignments(categoryId)
+                dao.deleteCategory(categoryId)
+            }
+        }
+
+    /** era: 上移/下移分类——交换相邻两项的 sortOrder。 */
+    internal suspend fun moveCategory(context: Context, categoryId: String, up: Boolean): Unit =
+        withContext(Dispatchers.IO) {
+            val dao = EtaDatabase.get(context.applicationContext).conversationDao()
+            val list = dao.categories()
+            val index = list.indexOfFirst { it.id == categoryId }
+            if (index < 0) return@withContext
+            val target = if (up) index - 1 else index + 1
+            if (target !in list.indices) return@withContext
+            val current = list[index]
+            val swapped = list[target]
+            dao.upsertCategory(current.copy(sortOrder = swapped.sortOrder))
+            dao.upsertCategory(swapped.copy(sortOrder = current.sortOrder))
+        }
+
+    /** era: categoryId 为 null 表示取消归类。 */
+    internal suspend fun moveConversationToCategory(
+        context: Context,
+        conversationId: String,
+        categoryId: String?,
+    ): Unit = withContext(Dispatchers.IO) {
+        EtaDatabase.get(context.applicationContext).conversationDao()
+            .setConversationCategory(conversationId, categoryId)
     }
 
     private fun decodeCheckpoint(dao: ConversationDao, conversationId: String, field: String, stored: String?): List<AgentModelClient.ConversationMessage> {

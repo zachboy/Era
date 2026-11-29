@@ -49,6 +49,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.mangi.eta.R
 import io.github.mangi.eta.ui.app.LocalTopLayer
 import io.github.mangi.eta.ui.components.WorkspaceBrowserPanel
+import io.github.mangi.eta.ui.model.CategoryUi
 import io.github.mangi.eta.ui.model.ConversationPaneUiState
 import io.github.mangi.eta.ui.model.ConversationSummaryUi
 import kotlin.math.abs
@@ -103,6 +104,20 @@ fun ConversationSidePaneScaffold(
     workspaceContent: (@Composable () -> Unit)? = null,
     // era: 实时上报当前页（-1 侧栏 / 0 聊天 / 1 工作区），不等吸附停稳。
     onPageChanged: (Int) -> Unit = {},
+    // era: 侧栏分类/批量/排序回调，透传给 ConversationPanePanel
+    onCategoryCreate: () -> Unit = {},
+    onCategoryRename: (CategoryUi) -> Unit = {},
+    onCategoryDelete: (CategoryUi) -> Unit = {},
+    onSetActiveCategory: (String?) -> Unit = {},
+    onMoveToCategory: (String) -> Unit = {},
+    onSetBatchMode: (Boolean) -> Unit = {},
+    onToggleBatchSelection: (String) -> Unit = {},
+    onDeleteBatch: () -> Unit = {},
+    onSetSortOrder: (Int) -> Unit = {},
+    onMoveCategory: (String, Boolean) -> Unit = { _, _ -> },
+    onDeleteCategoryWithChats: (CategoryUi) -> Unit = {},
+    // era: 点开搜索框即切搜索视图
+    onEnterSearchView: () -> Unit = {},
     // era: 默认 workspaceContent 里 WorkspaceBrowserPanel 的顶端 inset。
     workspaceTopInset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable () -> Unit,
@@ -297,6 +312,19 @@ fun ConversationSidePaneScaffold(
                         onOpenScheduledTasks = onOpenScheduledTasks,
                         onOpenCharacters = onOpenCharacters,
                         onOpenPermissions = onOpenPermissions,
+                        // era: 透传侧栏分类/批量/排序回调
+                        onCategoryCreate = onCategoryCreate,
+                        onCategoryRename = onCategoryRename,
+                        onCategoryDelete = onCategoryDelete,
+                        onSetActiveCategory = onSetActiveCategory,
+                        onMoveToCategory = onMoveToCategory,
+                        onSetBatchMode = onSetBatchMode,
+                        onToggleBatchSelection = onToggleBatchSelection,
+                        onDeleteBatch = onDeleteBatch,
+                        onSetSortOrder = onSetSortOrder,
+                        onMoveCategory = onMoveCategory,
+                        onDeleteCategoryWithChats = onDeleteCategoryWithChats,
+                        onEnterSearchView = onEnterSearchView,
                         modifier = Modifier
                             .focusProperties { onEnter = { if (!isRevealed) cancelFocusChange() } }
                             .focusGroup()

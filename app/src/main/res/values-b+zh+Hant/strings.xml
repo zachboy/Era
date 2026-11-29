@@ -1498,4 +1498,23 @@
   <string name="selection_copy_hint">逐段複製，或在任意段落內拖選文字。</string>
   <string name="selection_copy_all">複製全部</string>
   <string name="selection_copy_segments_hint">已按段落拆分，可單獨複製每一段。</string>
+  <!-- era: 侧栏分类/批量/排序 -->
+  <string name="ui_sidebar_tab_chat">聊天</string>
+  <string name="ui_sidebar_tab_categories">分類</string>
+  <string name="ui_sidebar_tab_new">新增</string>
+  <string name="ui_sidebar_tab_batch">批次</string>
+  <string name="ui_sidebar_sort_updated">按更新時間</string>
+  <string name="ui_sidebar_sort_created">按建立時間</string>
+  <string name="ui_sidebar_batch_selected">已選 %1$d 項</string>
+  <string name="ui_sidebar_select_all">全選</string>
+  <string name="ui_sidebar_category_rename">重新命名</string>
+  <string name="ui_sidebar_category_delete">刪除</string>
+  <string name="ui_sidebar_move_to_category">移動到分類</string>
+  <string name="ui_sidebar_tab_sort">排序</string>
+  <string name="ui_sidebar_category_empty">還沒有分類</string>
+  <string name="ui_sidebar_category_delete_with_chats">刪除分類和對話</string>
+  <string name="ui_sidebar_category_move_up">上移</string>
+  <string name="ui_sidebar_category_move_down">下移</string>
+  <string name="ui_sidebar_move_out_of_category">移出分類</string>
+  <string name="ui_sidebar_search_prompt">輸入關鍵詞搜尋對話內容</string>
 </resources>

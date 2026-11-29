@@ -1621,4 +1621,23 @@
   <string name="selection_copy_hint">逐段复制，或在任意段落内拖选文字。</string>
   <string name="selection_copy_all">复制全部</string>
   <string name="selection_copy_segments_hint">已按段落拆分，可单独复制每一段。</string>
+  <!-- era: 侧栏分类/批量/排序 -->
+  <string name="ui_sidebar_tab_chat">Chat</string>
+  <string name="ui_sidebar_tab_categories">Folders</string>
+  <string name="ui_sidebar_tab_new">New</string>
+  <string name="ui_sidebar_tab_batch">Batch</string>
+  <string name="ui_sidebar_sort_updated">By updated time</string>
+  <string name="ui_sidebar_sort_created">By created time</string>
+  <string name="ui_sidebar_batch_selected">%1$d selected</string>
+  <string name="ui_sidebar_select_all">Select all</string>
+  <string name="ui_sidebar_category_rename">Rename</string>
+  <string name="ui_sidebar_category_delete">Delete</string>
+  <string name="ui_sidebar_move_to_category">Move to folder</string>
+  <string name="ui_sidebar_tab_sort">Sort</string>
+  <string name="ui_sidebar_category_empty">No folders yet</string>
+  <string name="ui_sidebar_category_delete_with_chats">Delete folder and chats</string>
+  <string name="ui_sidebar_category_move_up">Move up</string>
+  <string name="ui_sidebar_category_move_down">Move down</string>
+  <string name="ui_sidebar_move_out_of_category">Move out of folder</string>
+  <string name="ui_sidebar_search_prompt">Type keywords to search conversation content</string>
 </resources>

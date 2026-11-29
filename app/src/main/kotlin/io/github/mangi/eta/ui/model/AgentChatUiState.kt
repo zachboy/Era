@@ -41,11 +41,21 @@ internal data class AgentChatUiState(
     val conversationCharacterId: String? = null,
     val conversationCharacterName: String? = null,
     val conversationCharacterAvatarPath: String? = null,
+    // era: 搜索/导航跳转令牌
+    val searchJump: SearchJumpUiState? = null,
 ) {
     val canCompactContext: Boolean get() = !isStreaming && messageEdit == null && history.any {
         !it.contextSummary && (it.role == "assistant" || it.role == "tool")
     }
 }
+
+// era: 跳转到某条消息的令牌（递增触发滚动 + 1.6s 高亮）
+@Immutable
+internal data class SearchJumpUiState(
+    val messageId: String,
+    /** 递增令牌：同一条消息被反复命中时也要能再次触发跳转。 */
+    val token: Long,
+)
 
 @Immutable
 sealed interface AgentChatMessageUi {

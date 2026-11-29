@@ -106,3 +106,16 @@
 - 弹窗遮按钮：era.8 改成"按钮矩形外扩"后上下都遮，反而倒退。根因是 GlassDropdownPopup 在弹窗高于剩余空间时强制挤压/贴边，单个 anchorBounds 无法同时满足上不遮+下不遮。参考 3.4.4 用的是 COUI Menu（v4 已删 COUI 无法搬）；v4 原生 ChatStatsPopover 用 GlassTransformPopup（按钮变形展开、按钮被吸收），与"按钮保留+弹窗在旁边"的诉求不符。结论：受库限制无法两全。
 - 按宁宁决定：退回 era.7 的"按钮下沿一条线"锚点，保证向下展开不遮按钮；清除 era.8 多加的矩形外扩代码，不留多余代码。其余三项（横排省略号/信息面板时间/按钮 26dp）保留。
 - 服务器 fail2ban（非代码）：sshd jail 原 maxretry=4、bantime=1h 且 bantime.increment=true（封禁时间指数增长到 1 周），ignoreip 是旧 IP 223.74.137.120，导致我们动态 IP（112.96.111.52 等）频繁被误封、表现为 SSH 卡 KEXINIT。已改：ignoreip 加当前 IP、maxretry=15、bantime=10m、关闭 increment；只重启 fail2ban 未重启服务器。备份 sshd.local.bak-20261129232636。
+
+
+## era.10（4.0.0-era.10 / versionCode 2026112815）侧栏基础 + 分类CRUD + 批量 + 排序 + 搜索（整段照旧 v4）
+
+- 整段照抄旧 v4（225094b4）已验证侧栏实现：页签行（聊天/分类/新建/批量/排序）、分类树、批量条、排序菜单、搜索结果（命中片段/绝对日期/命中词加色/+N）。
+- 数据层：ConversationIdentity 加 categoryId；ConversationDao 加 6 分类方法 + conversationCreatedAtRows，conversationIdentities 加 category_id；Store 加 CategoryExtras + loadCategories/createCategory/renameCategory/deleteCategory/moveCategory/moveConversationToCategory + searchConversationHits，save 时保留 categoryId。
+- Projector：project() 加 categoryIdByConversation/activeCategoryId/sortOrder/createdAtById 四参数 + 排序/分类过滤 + createdAtMillis。
+- UiState：ConversationPaneUiState 加 categories/activeCategoryId/batchMode/selectedBatchIds/sortOrder/searchHits；ConversationSummaryUi 加 createdAtMillis/categoryId/matchSnippet；新增 CategoryUi/ConversationSearchHitUi/conversationSearchDateLabel。
+- AppState：加 categoryIdByConversation/conversationCreatedAtById/conversationSearchHits 字段 + loadCategories + 分类CRUD/批量/排序 11 方法 + jumpToMessage/consumeSearchJump/jumpToSearchHit；init 读排序偏好+loadCategories；refresh 传新参数；selectConversation 触发 jumpToSearchHit；updateSearchQuery 改用 searchConversationHits。
+- 搜索链：ConversationSearchRepository 加 ConversationSearchResult+searchHits；AgentChatUiState 加 SearchJumpUiState+searchJump；AgentUiActions 加 SearchJumpConsumed；AgentChatBody 三函数透传 searchJump + 高亮 LaunchedEffect（滚到命中消息 + 1.6s 高亮）+ ChatMessageItem 高亮 modifier；HomeScreen 接 searchJump；AppRoot 接 SearchJumpConsumed。
+- UI 层：ConversationPanePanel 整段用旧 v4（超集，含分组标题 15sp SemiBold）；ChoiceChip 加 emphasized；Scaffold/AgentAppShell 加 12 个分类/批量/排序/onEnterSearchView 回调透传；Chrome 加 onEnterSearchView；AppRoot 加 4 状态+12 接线+4 对话框（分类新建重命名/删除/删除含对话/移动到分类）+ CategoryInputTarget。
+- 字符串：18 条 ui_sidebar_* 三语。
+- 未做（下一版）：点击直达命中行已有（selectConversation 内触发 jumpToSearchHit），但仅高亮整条消息、未改 markdown 渲染栈逐块定位。

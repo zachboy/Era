@@ -250,6 +250,8 @@ internal fun ConversationPaneBottomDock(
     onSearchChange: (String) -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenSettings: () -> Unit,
+    // era: 点开搜索框即通知上层切搜索视图（默认空实现，不影响其它调用点）
+    onEnterSearchView: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // 仅在侧边栏实际展开且当前窗口持有焦点时避让 IME，防止弹窗或主聊天页键盘触发侧栏重排。
@@ -299,6 +301,7 @@ internal fun ConversationPaneBottomDock(
             searchExpanded = expanded
             if (expanded) {
                 keyboard?.show()
+                onEnterSearchView()
             } else {
                 if (query.isNotEmpty()) onSearchChange("")
                 focusManager.clearFocus()

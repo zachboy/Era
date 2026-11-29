@@ -23,8 +23,30 @@ internal interface ConversationDao : ChunkedTextDao {
     )
     suspend fun conversationIndex(): List<ConversationIndexRow>
 
-    @Query("SELECT id, title, created_at, updated_at, is_pinned FROM conversations")
+    @Query("SELECT id, title, created_at, updated_at, is_pinned, category_id FROM conversations")
     suspend fun conversationIdentities(): List<ConversationIdentity>
+
+    // era: 分类读写
+    @Query("SELECT * FROM conversation_categories ORDER BY sort_order ASC, created_at ASC")
+    suspend fun categories(): List<ConversationCategoryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCategory(category: ConversationCategoryEntity)
+
+    @Query("DELETE FROM conversation_categories WHERE id = :categoryId")
+    suspend fun deleteCategory(categoryId: String)
+
+    @Query("UPDATE conversations SET category_id = NULL WHERE category_id = :categoryId")
+    suspend fun clearCategoryAssignments(categoryId: String)
+
+    @Query("UPDATE conversations SET category_id = :categoryId WHERE id = :conversationId")
+    suspend fun setConversationCategory(conversationId: String, categoryId: String?)
+
+    @Query("SELECT id, category_id FROM conversations WHERE category_id IS NOT NULL")
+    suspend fun categoryAssignments(): List<ConversationCategoryAssignment>
+
+    @Query("SELECT id, created_at FROM conversations")
+    suspend fun conversationCreatedAtRows(): List<ConversationCreatedAtRow>
 
     @Query("UPDATE conversations SET title = :title, updated_at = :updatedAt, is_pinned = :isPinned WHERE id = :conversationId")
     suspend fun updateConversationTitle(conversationId: String, title: String, updatedAt: Long, isPinned: Boolean = false)

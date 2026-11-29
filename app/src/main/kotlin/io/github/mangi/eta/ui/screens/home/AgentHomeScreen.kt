@@ -93,6 +93,9 @@ internal fun AgentHomeScreen(
                     onDeleteMessage = { id -> onAction(AgentHomeAction.DeleteMessage(id)) },
                     // era: 回滚到此处
                     onRollbackMessage = { id -> onAction(AgentHomeAction.RollbackToMessage(id)) },
+                    // era: 搜索/导航跳转消费端
+                    searchJump = state.searchJump,
+                    onSearchJumpConsumed = { onAction(AgentHomeAction.SearchJumpConsumed) },
                     onRegenerateMessage = { id -> onAction(AgentHomeAction.RegenerateMessage(id)) },
                     onBranchMessage = { id ->
                         conversationKey?.let { onAction(AgentHomeAction.BranchConversation(it, id)) }

@@ -41,6 +41,7 @@ import io.github.mangi.eta.ui.components.EraPageTabsCapsule
 import io.github.mangi.eta.ui.components.WorkspaceBrowserPanel
 import io.github.mangi.eta.ui.components.ChatImagePreviewHost
 import io.github.mangi.eta.ui.components.pane.ConversationSidePaneScaffold
+import io.github.mangi.eta.ui.model.CategoryUi
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
 import io.github.mangi.eta.ui.components.RoleplayChatUi
 import io.github.mangi.eta.ui.components.TopBarBackButton
@@ -126,6 +127,19 @@ internal fun AgentAppShell(
     onOpenScheduledTasks: () -> Unit = {},
     onOpenCharacters: () -> Unit,
     onOpenPermissions: () -> Unit,
+    // era: 侧栏分类/批量/排序回调
+    onCategoryCreate: () -> Unit = {},
+    onCategoryRename: (CategoryUi) -> Unit = {},
+    onCategoryDelete: (CategoryUi) -> Unit = {},
+    onSetActiveCategory: (String?) -> Unit = {},
+    onMoveToCategory: (String) -> Unit = {},
+    onSetBatchMode: (Boolean) -> Unit = {},
+    onToggleBatchSelection: (String) -> Unit = {},
+    onDeleteBatch: () -> Unit = {},
+    onSetSortOrder: (Int) -> Unit = {},
+    onEnterSearchView: () -> Unit = {},
+    onMoveCategory: (String, Boolean) -> Unit = { _, _ -> },
+    onDeleteCategoryWithChats: (CategoryUi) -> Unit = {},
     onOpenSettings: () -> Unit,
     onOpenModelProviders: () -> Unit,
     modifier: Modifier = Modifier,
@@ -222,6 +236,19 @@ internal fun AgentAppShell(
                 onOpenScheduledTasks = onOpenScheduledTasks,
                 onOpenCharacters = onOpenCharacters,
                 onOpenPermissions = onOpenPermissions,
+                // era: 透传侧栏分类/批量/排序回调
+                onCategoryCreate = onCategoryCreate,
+                onCategoryRename = onCategoryRename,
+                onCategoryDelete = onCategoryDelete,
+                onSetActiveCategory = onSetActiveCategory,
+                onMoveToCategory = onMoveToCategory,
+                onSetBatchMode = onSetBatchMode,
+                onToggleBatchSelection = onToggleBatchSelection,
+                onDeleteBatch = onDeleteBatch,
+                onSetSortOrder = onSetSortOrder,
+                onEnterSearchView = onEnterSearchView,
+                onMoveCategory = onMoveCategory,
+                onDeleteCategoryWithChats = onDeleteCategoryWithChats,
                 // era: 三页骨架（聊天 / 工作区）
                 workspaceVisible = isWorkspaceOpen,
                 onWorkspaceOpen = { isWorkspaceOpen = true },

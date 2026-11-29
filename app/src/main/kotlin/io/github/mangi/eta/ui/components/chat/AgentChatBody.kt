@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.DocumentScanner
@@ -176,6 +177,9 @@ internal fun AgentChatBody(
     onDeleteMessage: (String) -> Unit,
     // era: 回滚到此处
     onRollbackMessage: (String) -> Unit = {},
+    // era: 搜索/导航跳转消费端
+    searchJump: io.github.mangi.eta.ui.model.SearchJumpUiState? = null,
+    onSearchJumpConsumed: () -> Unit = {},
     onRegenerateMessage: (String) -> Unit,
     onBranchMessage: (String) -> Unit,
     onSelectReplyCandidate: (String, Int) -> Unit,
@@ -305,6 +309,9 @@ internal fun AgentChatBody(
             onDeleteMessage = onDeleteMessage,
             // era: 回滚到此处
             onRollbackMessage = onRollbackMessage,
+            // era: 搜索跳转消费端
+            searchJump = searchJump,
+            onSearchJumpConsumed = onSearchJumpConsumed,
             onRegenerateMessage = onRegenerateMessage,
             onBranchMessage = onBranchMessage,
             onSelectReplyCandidate = onSelectReplyCandidate,
@@ -368,6 +375,9 @@ private fun AgentChatScaffold(
     onDeleteMessage: (String) -> Unit,
     // era: 回滚到此处
     onRollbackMessage: (String) -> Unit = {},
+    // era: 搜索/导航跳转消费端
+    searchJump: io.github.mangi.eta.ui.model.SearchJumpUiState? = null,
+    onSearchJumpConsumed: () -> Unit = {},
     onRegenerateMessage: (String) -> Unit,
     onBranchMessage: (String) -> Unit,
     onSelectReplyCandidate: (String, Int) -> Unit,
@@ -460,6 +470,9 @@ private fun AgentChatScaffold(
                     onDeleteMessage = onDeleteMessage,
                     // era: 回滚到此处
                     onRollbackMessage = onRollbackMessage,
+                    // era: 搜索跳转消费端
+                    searchJump = searchJump,
+                    onSearchJumpConsumed = onSearchJumpConsumed,
                     onRegenerateMessage = onRegenerateMessage,
                     onBranchMessage = onBranchMessage,
                     onSelectReplyCandidate = onSelectReplyCandidate,
@@ -497,6 +510,9 @@ internal fun AgentConversationMessages(
     onDeleteMessage: (String) -> Unit = {},
     // era: 回滚到此处
     onRollbackMessage: (String) -> Unit = {},
+    // era: 搜索跳转消费端
+    searchJump: io.github.mangi.eta.ui.model.SearchJumpUiState? = null,
+    onSearchJumpConsumed: () -> Unit = {},
     onRegenerateMessage: (String) -> Unit = {},
     onBranchMessage: (String) -> Unit = {},
     onSelectReplyCandidate: (String, Int) -> Unit = { _, _ -> },
@@ -553,6 +569,27 @@ internal fun AgentConversationMessages(
     }
     val earlierMessagesItemCount = if (hasEarlierMessages) 1 else 0
     val bottomItemIndex = timelineEntries.size + earlierMessagesItemCount
+    // era: 会话导航/搜索命中后的临时高亮
+    var highlightedMessageId by remember { mutableStateOf<String?>(null) }
+    // era: 滚到目标消息 item + 高亮 1.6s，消费后清令牌
+    LaunchedEffect(searchJump?.token) {
+        val jump = searchJump ?: return@LaunchedEffect
+        val index = timelineEntries.indexOfFirst { entry ->
+            when (entry) {
+                is AgentTimelineEntry.Message -> entry.message.id == jump.messageId
+                is AgentTimelineEntry.WorkProcess -> entry.messages.any { it.id == jump.messageId }
+            }
+        }
+        if (index >= 0) {
+            onBottomAnchorChanged(false)
+            scrollState.animateScrollToItem(index + earlierMessagesItemCount)
+            onBottomAnchorChanged(false)
+            highlightedMessageId = jump.messageId
+            kotlinx.coroutines.delay(1600L)
+            if (highlightedMessageId == jump.messageId) highlightedMessageId = null
+        }
+        onSearchJumpConsumed()
+    }
     val isUserDragging by scrollState.interactionSource.collectIsDraggedAsState()
     val isAtBottom by remember(scrollState) {
         derivedStateOf { !scrollState.canScrollForward }
@@ -850,7 +887,14 @@ internal fun AgentConversationMessages(
                                 onRegenerateMessage = onRegenerateMessage,
                                 onSelectReplyCandidate = onSelectReplyCandidate,
                                 onEditGeneratedImage = if (!assistantOverlay) onEditGeneratedImage else null,
-                                modifier = itemModifier,
+                                modifier = if (message.id == highlightedMessageId) {
+                                    itemModifier.background(
+                                        MiuixTheme.colorScheme.primary.copy(alpha = 0.10f),
+                                        RoundedCornerShape(12.dp),
+                                    )
+                                } else {
+                                    itemModifier
+                                },
                             )
                         }
 

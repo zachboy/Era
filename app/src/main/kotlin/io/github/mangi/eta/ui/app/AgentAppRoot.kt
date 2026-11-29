@@ -63,6 +63,7 @@ import io.github.mangi.eta.ui.model.AgentMemoryAction
 import io.github.mangi.eta.ui.model.AgentSkillsAction
 import io.github.mangi.eta.ui.model.AgentSystemEnhanceAction
 import io.github.mangi.eta.ui.model.AgentToolsAction
+import io.github.mangi.eta.ui.model.CategoryUi
 import io.github.mangi.eta.ui.model.ConversationSummaryUi
 import io.github.mangi.eta.ui.model.LOCAL_NETWORK_PERMISSION_ITEM_ID
 import io.github.mangi.eta.ui.model.PermissionHealthAction
@@ -204,6 +205,11 @@ fun AgentAppRoot(
     var messageDeleteTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
     // era: 回滚确认目标
     var messageRollbackTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
+    // era: 分类编辑/删除/移动状态
+    var categoryInputTarget by remember { mutableStateOf<CategoryInputTarget?>(null) }
+    var categoryDeleteTarget by remember { mutableStateOf<CategoryUi?>(null) }
+    var categoryDeleteWithChatsTarget by remember { mutableStateOf<CategoryUi?>(null) }
+    var assignCategoryTarget by remember { mutableStateOf<String?>(null) }
     var messageRegenerateTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
     val conversationExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/markdown"),
@@ -372,6 +378,19 @@ fun AgentAppRoot(
             onOpenScheduledTasks = { pushRoute(AppRoute.ScheduledTasks) },
             onOpenCharacters = { pushRoute(AppRoute.Characters) },
             onOpenPermissions = { pushRoute(AppRoute.Permissions) },
+            // era: 侧栏分类/批量/排序回调接线（分类新建/重命名/删除走 dialog，其余直连 agentState）
+            onCategoryCreate = { categoryInputTarget = CategoryInputTarget.New },
+            onCategoryRename = { cat -> categoryInputTarget = CategoryInputTarget.Rename(cat) },
+            onCategoryDelete = { cat -> categoryDeleteTarget = cat },
+            onSetActiveCategory = { id -> agentState.setActiveCategory(id) },
+            onMoveToCategory = { cid -> assignCategoryTarget = cid },
+            onSetBatchMode = { enabled -> agentState.setBatchMode(enabled) },
+            onToggleBatchSelection = { id -> agentState.toggleBatchSelection(id) },
+            onDeleteBatch = { agentState.deleteSelectedConversations() },
+            onSetSortOrder = { order -> agentState.setSortOrder(order) },
+            onEnterSearchView = { conversationPaneOpen = true },
+            onMoveCategory = { id, up -> agentState.moveCategory(id, up) },
+            onDeleteCategoryWithChats = { cat -> categoryDeleteWithChatsTarget = cat },
             onOpenSettings = { pushRoute(AppRoute.Settings) },
             onOpenModelProviders = { pushRoute(AppRoute.ModelProviders) },
             homeTitle = if (isHome) agentState.currentConversationTitle else null,
@@ -461,6 +480,8 @@ fun AgentAppRoot(
                                                 messageRollbackTarget = MessageMutationTarget(action.id, impact.laterTurnCount)
                                             }
                                         }
+                                        // era: 搜索/导航跳转消费完成
+                                        AgentHomeAction.SearchJumpConsumed -> agentState.consumeSearchJump()
                                         is AgentHomeAction.RegenerateMessage -> {
                                             val impact = agentState.messageRevisionImpact(action.id)
                                             if (agentState.homeState.roleplay != null || impact?.laterTurnCount == 0) {
@@ -1099,6 +1120,130 @@ fun AgentAppRoot(
             },
         )
     }
+
+    // era: 分类新建/重命名输入
+    categoryInputTarget?.let { target ->
+        val initial = when (target) {
+            is CategoryInputTarget.New -> ""
+            is CategoryInputTarget.Rename -> target.category.name
+        }
+        val inputState = remember(target) { TextFieldState(initial) }
+        GlassDialog(
+            show = true,
+            backdrop = sceneBackdrop,
+            title = stringResource(R.string.ui_sidebar_tab_new),
+            onDismissRequest = { categoryInputTarget = null },
+        ) {
+            Column {
+                GlassTextField(
+                    state = inputState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    label = stringResource(R.string.ui_sidebar_category_rename),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                DialogActions(
+                    confirmText = stringResource(R.string.action_save),
+                    confirmEnabled = inputState.text.isNotBlank(),
+                    onCancel = { categoryInputTarget = null },
+                    onConfirm = {
+                        val name = inputState.text.toString()
+                        when (target) {
+                            is CategoryInputTarget.New -> agentState.createCategory(name)
+                            is CategoryInputTarget.Rename ->
+                                agentState.renameCategory(target.category.id, name)
+                        }
+                        categoryInputTarget = null
+                    },
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+            }
+        }
+    }
+
+    // era: 分类删除确认
+    categoryDeleteTarget?.let { cat ->
+        GlassDialog(
+            show = true,
+            backdrop = sceneBackdrop,
+            title = stringResource(R.string.ui_sidebar_category_delete),
+            summary = cat.name,
+            onDismissRequest = { categoryDeleteTarget = null },
+        ) {
+            DialogActions(
+                confirmText = stringResource(R.string.action_delete),
+                destructive = true,
+                onCancel = { categoryDeleteTarget = null },
+                onConfirm = {
+                    agentState.deleteCategory(cat.id, false)
+                    categoryDeleteTarget = null
+                },
+            )
+        }
+    }
+
+    // era: 删除分类和对话确认
+    categoryDeleteWithChatsTarget?.let { cat ->
+        GlassDialog(
+            show = true,
+            backdrop = sceneBackdrop,
+            title = stringResource(R.string.ui_sidebar_category_delete_with_chats),
+            summary = cat.name,
+            onDismissRequest = { categoryDeleteWithChatsTarget = null },
+        ) {
+            DialogActions(
+                confirmText = stringResource(R.string.action_delete),
+                destructive = true,
+                onCancel = { categoryDeleteWithChatsTarget = null },
+                onConfirm = {
+                    agentState.deleteCategory(cat.id, true)
+                    categoryDeleteWithChatsTarget = null
+                },
+            )
+        }
+    }
+
+    // era: 移动到分类（列出所有分类让用户选）
+    assignCategoryTarget?.let { cid ->
+        val categories = agentState.conversationPaneState.categories
+        GlassDialog(
+            show = true,
+            backdrop = sceneBackdrop,
+            title = stringResource(R.string.ui_sidebar_move_to_category),
+            onDismissRequest = { assignCategoryTarget = null },
+        ) {
+            Column {
+                if (agentState.conversationPaneState.conversations
+                    .firstOrNull { it.id == cid }?.categoryId != null
+                ) {
+                    GlassDialogButton(
+                        onClick = {
+                            agentState.moveConversationToCategory(cid, null)
+                            assignCategoryTarget = null
+                        },
+                        role = GlassDialogButtonRole.Normal,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ui_sidebar_move_out_of_category),
+                            style = MiuixTheme.textStyles.button,
+                        )
+                    }
+                }
+                categories.forEach { cat ->
+                    GlassDialogButton(
+                        onClick = {
+                            agentState.moveConversationToCategory(cid, cat.id)
+                            assignCategoryTarget = null
+                        },
+                        role = GlassDialogButtonRole.Normal,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(text = cat.name, style = MiuixTheme.textStyles.button)
+                    }
+                }
+            }
+        }
+    }
 }
 
 private val CorePermissionAttentionIds = setOf(
@@ -1112,3 +1257,9 @@ private data class MessageMutationTarget(
     val messageId: String,
     val laterTurnCount: Int,
 )
+
+// era: 分类输入目标
+private sealed interface CategoryInputTarget {
+    data object New : CategoryInputTarget
+    data class Rename(val category: CategoryUi) : CategoryInputTarget
+}

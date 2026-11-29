@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -29,6 +30,8 @@ internal fun ChoiceChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** era: 侧栏页签用——字更大更粗，其余调用点保持原样。 */
+    emphasized: Boolean = false,
 ) {
     val isDark = MiuixTheme.colorScheme.background.luminance() < 0.5f
     val container by animateColorAsState(
@@ -44,6 +47,8 @@ internal fun ChoiceChip(
         targetValue = when {
             !enabled -> MiuixTheme.colorScheme.disabledOnSecondaryVariant
             selected -> MiuixTheme.colorScheme.primary
+            // era: 侧栏页签未选中时用主题前景色，避免灰色显得比卡片弱
+            emphasized -> MiuixTheme.colorScheme.onSurface.copy(alpha = 0.86f)
             else -> MiuixTheme.colorScheme.onSurfaceSecondary
         },
         animationSpec = tween(durationMillis = 160),
@@ -52,7 +57,14 @@ internal fun ChoiceChip(
     Text(
         text = text,
         style = MiuixTheme.textStyles.footnote1,
-        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+        fontSize = if (emphasized) 14.sp else MiuixTheme.textStyles.footnote1.fontSize,
+        fontWeight = if (emphasized) {
+            FontWeight.Bold
+        } else if (selected) {
+            FontWeight.Medium
+        } else {
+            FontWeight.Normal
+        },
         color = content,
         maxLines = 1,
         modifier = modifier
