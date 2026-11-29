@@ -1,6 +1,8 @@
 package io.github.mangi.eta.ui.components.chat
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,10 +67,20 @@ internal fun MessageActionMenu(
     val tint = MiuixTheme.colorScheme.onSurfaceVariantSummary
     var moreBounds by remember { mutableStateOf(Rect.Zero) }
     val density = LocalDensity.current
-    // era: 弹窗锚点放在按钮下沿（下移 6dp），避免盖住按钮
+    // era: 传整个按钮矩形并向四周外扩，弹窗向上/向下展开都不会盖住按钮行。
+    // 之前用"按钮下沿一条线"当锚点，库向上翻转时弹窗底边贴着按钮底部，正好盖住整排按钮。
     val popupAnchorBounds = remember(moreBounds, density) {
-        val gap = with(density) { 6.dp.toPx() }
-        Rect(moreBounds.left, moreBounds.bottom + gap, moreBounds.right, moreBounds.bottom + gap)
+        if (moreBounds == Rect.Zero) {
+            moreBounds
+        } else {
+            val pad = with(density) { 4.dp.toPx() }
+            Rect(
+                moreBounds.left - pad,
+                moreBounds.top - pad,
+                moreBounds.right + pad,
+                moreBounds.bottom + pad,
+            )
+        }
     }
     Box(
         modifier = Modifier
@@ -80,7 +92,7 @@ internal fun MessageActionMenu(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Glass.More,
+            imageVector = Icons.Rounded.MoreHoriz, // era: 横排省略号
             contentDescription = moreLabel,
             modifier = Modifier.size(16.dp),
             tint = tint.copy(alpha = 0.72f),

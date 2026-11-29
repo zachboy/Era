@@ -450,6 +450,7 @@ internal object AgentConversationStore {
                 content = content,
                 imagesJson = images.toJsonArrayString(),
                 isEdited = isEdited,
+                createdAt = if (createdAt != 0L) createdAt else System.currentTimeMillis(), // era
             )
 
             is AgentMessageUi -> {
@@ -476,6 +477,7 @@ internal object AgentConversationStore {
                         ttftSteps = usage?.ttftSteps,
                         decodeMs = usage?.decodeMs,
                         decodeTokens = usage?.decodeTokens,
+                        createdAt = if (createdAt != 0L) createdAt else System.currentTimeMillis(), // era
                     )
                 }
             }
@@ -545,6 +547,7 @@ internal object AgentConversationStore {
                 content = content,
                 images = imagesJson.toStringList(),
                 isEdited = isEdited,
+                createdAt = createdAt, // era
             )
 
             TYPE_ASSISTANT -> AgentMessageUi(
@@ -567,6 +570,7 @@ internal object AgentConversationStore {
                     decodeMs = decodeMs,
                     decodeTokens = decodeTokens,
                 ).takeUnless { it.isEmpty },
+                createdAt = createdAt, // era
             )
 
             TYPE_SYSTEM_NOTICE -> SystemNoticeCode.fromWireValue(content)?.let { code ->

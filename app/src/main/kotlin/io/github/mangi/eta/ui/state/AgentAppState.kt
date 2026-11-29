@@ -1017,6 +1017,7 @@ internal class AgentAppState(
                         id = "user-$runId",
                         content = payload.userText,
                         images = archivedRun.userImagePreviews,
+                        createdAt = System.currentTimeMillis(), // era
                     ) +
                     AgentMessageUi(
                         id = "assistant-$runId",
@@ -1817,6 +1818,7 @@ internal class AgentAppState(
             content = runtimePrompt,
             images = pendingImages.map { it.dataUrl },
             isEdited = editBoundary != null,
+            createdAt = System.currentTimeMillis(), // era
         )
         val history = editBoundary?.historyPrefix ?: state.history
         val messages = if (editBoundary == null) {
@@ -2727,7 +2729,7 @@ internal class AgentAppState(
             if (messages.any { it.id == id }) {
                 messages
             } else {
-                messages + UserMessageUi(id = id, content = text)
+                messages + UserMessageUi(id = id, content = text, createdAt = System.currentTimeMillis()) // era
             }
         }
         refreshConversationSummaries()

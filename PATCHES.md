@@ -87,3 +87,15 @@
 - 修复 ⋯弹窗遮按钮 + 关闭残影：根因 era.6 用 glassPopupAnchor（挂按钮本体、画锚点材质）+ GlassTransformPopup，锚点=按钮矩形→菜单盖按钮、关闭留材质残影。
   - 重写 MessageActionMenu：照 era.5 顶栏验证过的无残影范式——glassPopupAnchorRow（只登记坐标不画材质）+ onGloballyPositioned 取按钮 bounds + GlassDropdownPopup(anchorBounds=按钮下沿下移 6dp, anchor=moreAnchor)。锚点在按钮下方→不遮按钮；GlassDropdownPopup 内部按 bounds 自动上/下翻转；关闭无残影；原生动画。
   - 菜单项不变：复制(分层)/编辑/朗读(占位)/分叉/回滚(标红)/信息/删除(标红)，图标仍 MiuixIcons.Glass.*。
+
+
+## era.8（4.0.0-era.8 / versionCode 2026112813）横排省略号 + 信息面板时间 + 弹窗不遮按钮 + 按钮间距
+
+- ⋯图标：MiuixIcons.Glass.More（竖排三点）改为 Icons.Rounded.MoreHoriz（横排省略号，照 3.4.4 效果）。菜单内图标仍 MiuixIcons.Glass.*。
+- 信息面板时间：DB 层 ConversationMessageEntity 已有 created_at（era.2 加的），本次贯通 UI 全链——
+  - UI model：UserMessageUi / AgentMessageUi 加 createdAt: Long = 0L。
+  - 映射层 AgentConversationStore：toEntityOrNull 两分支写 createdAt（为 0 时补 System.currentTimeMillis），toMessageOrNull 两分支读 createdAt。
+  - 创建打点：AgentAppState（用户消息 3 处）+ AgentRunMessageProjector（助手 1 处）加 createdAt = System.currentTimeMillis()，保证当前会话内即时显示。
+  - 调用点：ChatMessageItem 两处 MessageInfoDialog 传 createdAt = message.createdAt。历史消息（DB 已有值）与新消息都能显示时间。
+- 弹窗不遮按钮：根因 era.7 传"⋯按钮下沿一条零高度线"作 anchorBounds，GlassDropdownPopup 向上翻转时弹窗底边贴着按钮底部、盖住整排常驻按钮。改为传按钮完整矩形并向四周外扩 4dp，库向上/向下翻转弹窗都落在按钮行之外，不遮挡。
+- 按钮间距：AnswerActionSize 28dp → 26dp（图标仍 16dp），常驻按钮更紧凑。

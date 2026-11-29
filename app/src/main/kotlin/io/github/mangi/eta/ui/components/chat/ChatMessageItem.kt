@@ -609,7 +609,7 @@ private fun UserMessageBubble(
         SelectionCopyDialog(text = message.content, onDismiss = { showSelectionCopy = false })
     }
     if (showInfo) {
-        MessageInfoDialog(content = message.content, usage = null, onDismiss = { showInfo = false })
+        MessageInfoDialog(content = message.content, usage = null, createdAt = message.createdAt, onDismiss = { showInfo = false }) // era
     }
 }
 
@@ -1066,7 +1066,7 @@ private fun AgentMessageBlock(
         SelectionCopyDialog(text = message.content, onDismiss = { showSelectionCopy = false })
     }
     if (showInfo) {
-        MessageInfoDialog(content = message.content, usage = message.usage, onDismiss = { showInfo = false })
+        MessageInfoDialog(content = message.content, usage = message.usage, createdAt = message.createdAt, onDismiss = { showInfo = false }) // era
     }
 }
 
@@ -1076,7 +1076,7 @@ private const val ChatCardOutlineAlpha = 0.5f
 
 
 /** 回答操作按钮的紧凑触控尺寸（28.dp 盒 + 16.dp 图标）；行整体左移 6.dp 对齐正文左边缘。 */
-internal val AnswerActionSize = 28.dp
+internal val AnswerActionSize = 26.dp // era: 收紧按钮间距
 private val AnswerActionCenterOffset = 6.dp
 
 /** 回答下方的轻量操作：图标显式着色，因此禁用态需要自己换成禁用色，否则看起来仍可点。 */
