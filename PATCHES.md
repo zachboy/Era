@@ -126,3 +126,20 @@
 - 去掉侧栏顶栏的新建会话按钮（ConversationPaneChrome.ConversationPaneTopBar 里删 PaneNewChatButton + 函数定义）；新建入口仍在页签行"新建"和底部。
 - 去掉会话标题后的竖排 ⋯ 图标（ConversationPanePanel.ConversationHistoryRow 里删 selected 时的 More 按钮）；会话操作改长按行弹出（combinedClickable onLongClick 早已存在），菜单统一改 GlassPopup(anchorBounds=rowBounds)，删除 GlassTransformPopup/moreAnchor/glassPopupAnchor 相关分支与 import。
 - 修复搜索框展开不同步切搜索视图：3.4.4 靠 Chrome 的 onSearchExpandedChange 回传，v4 缺此链。Chrome 加 onSearchExpandedChange 参数 + LaunchedEffect(searchExpanded) 回传，Panel 传 onSearchExpandedChange={searchExpanded=it}。点搜索框 → 键盘弹出 + Panel searchActive=true → 列表切"输入关键词搜索"视图。
+
+
+## era.12（4.0.0-era.12 / versionCode 2026112817）会话导航面板 + 精确到命中行 + 侧栏口径统一
+
+- 新增 ui/model/ConversationNavigation.kt：目录（每轮用户提问 + 该轮助手首段摘要）与搜索（正文命中）条目；搜索范围只含用户正文（去掉 @文件引用）与助手回复正文。
+- 新增 ui/components/ConversationNavigatorSheet.kt：外壳用 v4 原生 GlassBottomSheet（照 AgentModelPicker：show/backdrop/progressiveBlur/title/insideMargin），高度 = 窗口高 × 0.5；搜索框 + 列表 + 跳到最新；行左侧标签显示轮次号 / 你 / 助手。
+- 新增 ui/components/LocalConversationNavigator.kt：入口回调用 staticCompositionLocalOf 提供，避免逐层穿 4 层签名。
+- 新增 ui/markdown/MarkdownJumpFocus.kt：LocalMarkdownJumpQuery / LocalMarkdownJumpLineSink / LocalMarkdownHitFocus + findMarkdownHit（按阅读顺序找第一处命中）+ highlightMarkdownHit（命中词叠 primary@22% 底色）+ JumpHighlightedText（纯文本消息共用同一套高亮与行上报）。
+- MarkdownContent：MarkdownContent 计算命中块并下发；MarkdownText 命中块叠色，并用 onGloballyPositioned + onTextLayout.getLineTop 把「命中行」的窗口根坐标上报。
+- ChatMessageItem：用户提问正文与非 markdown 回复改走 JumpHighlightedText（其余路径不变）。
+- AgentChatBody：SearchJump 消费改为两阶段——先 scrollToItem(消息)，等排版（最多 20 帧）读 item 顶边与命中行，再 scrollToItem(消息, delta) 精确落行；随后卡片 + 命中词高亮 1.6s。新增 JumpAnchorState 记录几何。
+- AgentChatAppState（ui/state/AgentAppState.kt）：jumpToMessage 增加 query 参数；抽出 revealMessage（按页往前翻，上限 10 页）供搜索与导航共用；新增 jumpToMessageFromNav（scope.launch 翻转页 + 跳转）。
+- AgentChatInputBar：读 LocalOpenConversationNavigator，在 Column 顶部插入 ChatNavigatorHandle（照 v3.4.4：可见小白条 40×4dp、热区 44×14dp、上滑 ≥16dp 也打开）。
+- AgentAppRoot：会话导航开关 + 常驻 ConversationNavigatorSheet（show 控制，动画正常），onJump 关闭面板并 jumpToMessageFromNav。
+- 侧栏口径统一：ConversationSearch.matches 删掉 Thinking / ToolActivity / ToolSummary 三个分支，与 ConversationSearchRepository 的 DB 扫描（只扫 user/assistant）一致，修掉「打开过的会话能凭思考/工具命中、没打开的不能」的不一致；侧栏搜索点击也带查询词，同样精确到行。
+- 文案：8 条 conversation_navigator_* × values / Hans / Hant（英文 AI、繁体「助理」避免标签截断）。
+- 已知边界：代码块保持不折行，命中在超长代码行右侧时需横滑查看；命中块 markdown 尚未解析完（>20 帧）时退化为滚到消息卡片。

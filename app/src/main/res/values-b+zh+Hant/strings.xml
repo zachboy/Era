@@ -1517,4 +1517,13 @@
   <string name="ui_sidebar_category_move_down">下移</string>
   <string name="ui_sidebar_move_out_of_category">移出分類</string>
   <string name="ui_sidebar_search_prompt">輸入關鍵詞搜尋對話內容</string>
+    <!-- era: 會話導航面板 -->
+    <string name="conversation_navigator_title">對話導航</string>
+    <string name="conversation_navigator_search_hint">搜尋本對話，點擊跳轉</string>
+    <string name="conversation_navigator_empty">這個對話還沒有可跳轉的內容</string>
+    <string name="conversation_navigator_no_match">沒有匹配「%1$s」的訊息</string>
+    <string name="conversation_navigator_jump_latest">跳到最新</string>
+    <string name="conversation_navigator_blank">空訊息</string>
+    <string name="conversation_navigator_you">你</string>
+    <string name="conversation_navigator_assistant">助理</string>
 </resources>

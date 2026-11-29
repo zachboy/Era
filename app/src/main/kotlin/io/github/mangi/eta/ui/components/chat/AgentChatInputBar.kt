@@ -22,6 +22,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -58,6 +60,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -118,6 +122,7 @@ import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
+import io.github.mangi.eta.ui.components.LocalOpenConversationNavigator
 import io.github.mangi.eta.ui.components.LocalRoleplayChat
 import io.github.mangi.eta.ui.components.StatusError
 import io.github.mangi.eta.ui.components.TopLayer
@@ -233,10 +238,16 @@ internal fun AgentChatInputBar(
         syncedVersion = inputSyncVersion
     }
 
+    val openConversationNavigator = LocalOpenConversationNavigator.current
     Column(
         modifier = modifier
             .fillMaxWidth(),
     ) {
+        // era: 会话导航入口（输入框上方独立一行，照 v3.4.4 的小白条）
+        ChatNavigatorHandle(
+            onOpen = openConversationNavigator,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (recognitionEnabled) SpeechInputFeedback(dictation, holdCancelling = holdCancelling)
         AnimatedVisibility(
             visible = queuedMessages.isNotEmpty(),
@@ -921,3 +932,53 @@ private fun PendingImageStrip(
 }
 
 private const val PendingImagesGroupKey = "pending_images_strip"
+
+/**
+ * era: 会话导航入口的小白条（照 v3.4.4 原实现）。
+ *
+ * 外面这层只负责把热区摆到中间，本身不吃手势；只有小白条周围那一小块能滑能点，
+ * 否则整行都会变成隐形按钮，误触概率太高。上滑超过 16dp 也当作打开。
+ */
+@Composable
+internal fun ChatNavigatorHandle(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val density = LocalDensity.current
+    val triggerPx = with(density) { 16.dp.toPx() }
+    var upwardDrag by remember { mutableFloatStateOf(0f) }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(44.dp)
+                .height(14.dp)
+                .clickable(onClick = onOpen)
+                .pointerInput(Unit) {
+                    detectVerticalDragGestures(
+                        onDragStart = { upwardDrag = 0f },
+                        onDragCancel = { upwardDrag = 0f },
+                        onDragEnd = {
+                            // 只认「往上」的位移，往下拖当作误触直接丢弃。
+                            if (upwardDrag <= -triggerPx) onOpen()
+                            upwardDrag = 0f
+                        },
+                    ) { _, dragAmount ->
+                        upwardDrag = (upwardDrag + dragAmount).coerceAtMost(0f)
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(4.dp)
+                    .background(
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.36f),
+                        shape = RoundedCornerShape(2.dp),
+                    ),
+            )
+        }
+    }
+}

@@ -29,16 +29,8 @@ private fun AgentChatMessageUi.matches(
 
     is AgentMessageUi -> content.contains(query, ignoreCase = true)
 
-    is ThinkingMessageUi -> content.contains(query, ignoreCase = true)
-
-    is ToolActivityMessageUi ->
-        toolName.contains(query, ignoreCase = true) ||
-            command?.contains(query, ignoreCase = true) == true ||
-            argumentsSummary.contains(query, ignoreCase = true) ||
-            resultSummary?.contains(query, ignoreCase = true) == true
-
-    is ToolSummaryMessageUi -> tools.any { it.contains(query, ignoreCase = true) }
-
+    // era: 思考过程与工具输出不参与搜索，与 ConversationSearchRepository 的 DB 扫描口径一致
+    // era: （此前只扫已加载会话的内存路径会把它们算作命中，造成已打开/未打开表现不一致）。
     is SystemNoticeMessageUi ->
         noticeText(code).contains(query, ignoreCase = true) ||
             detail?.contains(query, ignoreCase = true) == true

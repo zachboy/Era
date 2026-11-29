@@ -59,6 +59,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import io.github.mangi.eta.ui.markdown.LocalMarkdownJumpLineSink
+import io.github.mangi.eta.ui.markdown.LocalMarkdownJumpQuery
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -569,9 +573,14 @@ internal fun AgentConversationMessages(
     }
     val earlierMessagesItemCount = if (hasEarlierMessages) 1 else 0
     val bottomItemIndex = timelineEntries.size + earlierMessagesItemCount
-    // era: 会话导航/搜索命中后的临时高亮
-    var highlightedMessageId by remember { mutableStateOf<String?>(null) }
-    // era: 滚到目标消息 item + 高亮 1.6s，消费后清令牌
+    // era: 会话导航/搜索命中后的临时高亮（目标消息 + 命中行位置）
+    val jumpAnchor = remember { JumpAnchorState() }
+    var jumpTarget by remember { mutableStateOf<io.github.mangi.eta.ui.model.SearchJumpUiState?>(null) }
+    // era: 命中块把命中行的根坐标报上来，只在跳转期间接收一次
+    val jumpLineSink = remember(jumpAnchor) {
+        { y: Float -> if (jumpAnchor.lineY == null) jumpAnchor.lineY = y }
+    }
+    // era: 先滚到目标消息，等排版后按命中行微调一次，再高亮 1.6s，消费后清令牌
     LaunchedEffect(searchJump?.token) {
         val jump = searchJump ?: return@LaunchedEffect
         val index = timelineEntries.indexOfFirst { entry ->
@@ -580,14 +589,34 @@ internal fun AgentConversationMessages(
                 is AgentTimelineEntry.WorkProcess -> entry.messages.any { it.id == jump.messageId }
             }
         }
-        if (index >= 0) {
-            onBottomAnchorChanged(false)
-            scrollState.animateScrollToItem(index + earlierMessagesItemCount)
-            onBottomAnchorChanged(false)
-            highlightedMessageId = jump.messageId
-            kotlinx.coroutines.delay(1600L)
-            if (highlightedMessageId == jump.messageId) highlightedMessageId = null
+        if (index < 0) {
+            onSearchJumpConsumed()
+            return@LaunchedEffect
         }
+        val itemIndex = index + earlierMessagesItemCount
+        jumpAnchor.reset()
+        jumpTarget = jump
+        onBottomAnchorChanged(false)
+        scrollState.scrollToItem(itemIndex)
+        onBottomAnchorChanged(false)
+        // 等消息与命中块完成组合与排版，最多等 20 帧；超时就停在消息卡片位置。
+        var waited = 0
+        while (waited < 20 && jumpAnchor.lineY == null) {
+            withFrameNanos { }
+            waited += 1
+        }
+        val itemTop = jumpAnchor.itemTop
+        val lineY = jumpAnchor.lineY
+        if (itemTop != null && lineY != null) {
+            val delta = (lineY - itemTop).toInt()
+            if (delta > 1) {
+                onBottomAnchorChanged(false)
+                scrollState.scrollToItem(itemIndex, delta)
+                onBottomAnchorChanged(false)
+            }
+        }
+        kotlinx.coroutines.delay(1600L)
+        jumpTarget = null
         onSearchJumpConsumed()
     }
     val isUserDragging by scrollState.interactionSource.collectIsDraggedAsState()
@@ -859,6 +888,12 @@ internal fun AgentConversationMessages(
                     when (entry) {
                         is AgentTimelineEntry.Message -> {
                             val message = entry.message
+                            // era: 只有跳转目标消息注入命中查询词与行位置回调，其余消息完全走原路径
+                            val isJumpTarget = jumpTarget?.messageId == message.id
+                            CompositionLocalProvider(
+                                LocalMarkdownJumpQuery provides if (isJumpTarget) jumpTarget?.query else null,
+                                LocalMarkdownJumpLineSink provides if (isJumpTarget) jumpLineSink else null,
+                            ) {
                             ChatMessageItem(
                                 message = message,
                                 assistantOverlay = assistantOverlay,
@@ -887,15 +922,22 @@ internal fun AgentConversationMessages(
                                 onRegenerateMessage = onRegenerateMessage,
                                 onSelectReplyCandidate = onSelectReplyCandidate,
                                 onEditGeneratedImage = if (!assistantOverlay) onEditGeneratedImage else null,
-                                modifier = if (message.id == highlightedMessageId) {
-                                    itemModifier.background(
-                                        MiuixTheme.colorScheme.primary.copy(alpha = 0.10f),
-                                        RoundedCornerShape(12.dp),
-                                    )
+                                modifier = if (isJumpTarget) {
+                                    itemModifier
+                                        .onGloballyPositioned { coordinates ->
+                                            if (jumpAnchor.itemTop == null) {
+                                                jumpAnchor.itemTop = coordinates.positionInRoot().y
+                                            }
+                                        }
+                                        .background(
+                                            MiuixTheme.colorScheme.primary.copy(alpha = 0.10f),
+                                            RoundedCornerShape(12.dp),
+                                        )
                                 } else {
                                     itemModifier
                                 },
                             )
+                            }
                         }
 
                         is AgentTimelineEntry.WorkProcess -> {
@@ -1407,3 +1449,14 @@ private data class SuggestionItem(
     val icon: ImageVector,
     val prompt: String,
 )
+
+/** era: 跳转期间记录「消息卡片顶边」与「命中行」在窗口根坐标系里的位置（px）。 */
+private class JumpAnchorState {
+    var itemTop by androidx.compose.runtime.mutableStateOf<Float?>(null)
+    var lineY by androidx.compose.runtime.mutableStateOf<Float?>(null)
+
+    fun reset() {
+        itemTop = null
+        lineY = null
+    }
+}

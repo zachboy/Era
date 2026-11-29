@@ -1640,4 +1640,13 @@
   <string name="ui_sidebar_category_move_down">Move down</string>
   <string name="ui_sidebar_move_out_of_category">Move out of folder</string>
   <string name="ui_sidebar_search_prompt">Type keywords to search conversation content</string>
+    <!-- era: 会话导航面板 -->
+    <string name="conversation_navigator_title">Conversation navigation</string>
+    <string name="conversation_navigator_search_hint">Search this chat</string>
+    <string name="conversation_navigator_empty">Nothing to jump to yet</string>
+    <string name="conversation_navigator_no_match">No messages matching “%1$s”</string>
+    <string name="conversation_navigator_jump_latest">Jump to latest</string>
+    <string name="conversation_navigator_blank">Empty message</string>
+    <string name="conversation_navigator_you">You</string>
+    <string name="conversation_navigator_assistant">AI</string>
 </resources>

@@ -55,6 +55,8 @@ internal data class SearchJumpUiState(
     val messageId: String,
     /** 递增令牌：同一条消息被反复命中时也要能再次触发跳转。 */
     val token: Long,
+    /** era: 本次要标出的查询词；为 null 时只滚到消息卡片，不定位到行。 */
+    val query: String? = null,
 )
 
 @Immutable

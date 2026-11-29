@@ -96,6 +96,7 @@ import io.github.mangi.eta.agent.model.AgentFileReferencePromptCodec
 import io.github.mangi.eta.agent.overlay.toolDisplayName
 import io.github.mangi.eta.ui.markdown.EditorialLineHeightStyle
 import io.github.mangi.eta.ui.markdown.MarkdownTone
+import io.github.mangi.eta.ui.markdown.JumpHighlightedText
 import io.github.mangi.eta.ui.markdown.StaticMarkdown
 import io.github.mangi.eta.ui.markdown.StreamingMarkdown
 import io.github.mangi.eta.ui.markdown.StreamingMarkdownState
@@ -431,7 +432,8 @@ private fun UserMessageBubble(
         }
         if (visiblePrompt.request.isNotBlank()) {
             SelectionContainer {
-                Text(
+                // era: 跳转命中时给正文里的查询词加底色并上报命中行
+                JumpHighlightedText(
                     text = visiblePrompt.request,
                     style = MiuixTheme.textStyles.body1.copy(
                         lineHeight = 23.sp,
@@ -971,7 +973,8 @@ private fun AgentMessageBlock(
             }
             message.content.isNotBlank() -> {
                 SelectionContainer {
-                    Text(
+                    // era: 跳转命中时给正文里的查询词加底色并上报命中行
+                    JumpHighlightedText(
                         text = message.content,
                         style = MiuixTheme.textStyles.body1.copy(
                             lineHeight = 25.sp,

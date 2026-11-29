@@ -53,12 +53,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,7 +98,14 @@ internal fun MarkdownContent(
     reveal: SmoothTextRevealCoordinator? = null,
 ) {
     val scope = remember(style, reveal) { MarkdownRenderScope(style, reveal) }
-    MarkdownBlockColumn(blocks = document.blocks, scope = scope, compact = false, modifier = modifier)
+    // era: 跳转目标才注入查询词；非跳转消息这里恒为 null，与改动前完全一致。
+    val jumpQuery = LocalMarkdownJumpQuery.current?.takeIf { it.isNotBlank() }
+    val hit = remember(document, jumpQuery) {
+        jumpQuery?.let { findMarkdownHit(document.blocks, it) }
+    }
+    CompositionLocalProvider(LocalMarkdownHitFocus provides hit) {
+        MarkdownBlockColumn(blocks = document.blocks, scope = scope, compact = false, modifier = modifier)
+    }
 }
 
 /**
@@ -250,15 +260,44 @@ private fun MarkdownText(
             maxInlineWidthDp = maxInlineMathWidth,
         )
     }
+    // era: 跳转命中块——只给这一块加底色，并把命中行位置报回消息列表用于精确滚动。
+    val jumpSink = LocalMarkdownJumpLineSink.current
+    val jumpHit = LocalMarkdownHitFocus.current?.takeIf {
+        it.blockOffset == block.offset && jumpSink != null
+    }
+    val jumpColor = markdownJumpHighlightColor()
+    val displayText = if (jumpHit != null) {
+        remember(block.text, jumpHit, jumpColor) {
+            highlightMarkdownHit(block.text, jumpHit, jumpColor)
+        }
+    } else {
+        block.text
+    }
+    var hitCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var hitLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val jumpModifier = if (jumpHit != null) {
+        Modifier.onGloballyPositioned { if (hitCoords == null) hitCoords = it }
+    } else {
+        Modifier
+    }
+    if (jumpHit != null) {
+        LaunchedEffect(hitCoords, hitLayout) {
+            val coordinates = hitCoords ?: return@LaunchedEffect
+            val layout = hitLayout ?: return@LaunchedEffect
+            val line = layout.getLineForOffset(jumpHit.charIndex.coerceIn(0, displayText.length))
+            jumpSink?.invoke(coordinates.localToRoot(Offset(0f, layout.getLineTop(line))).y)
+        }
+    }
     val reveal = scope.reveal
     // 空单元格没有可显现的文字，也不占用显现协调器的 key。
     if (reveal == null || block.text.isEmpty()) {
         Text(
-            text = block.text,
+            text = displayText,
             style = style,
             softWrap = softWrap,
             inlineContent = inlineContent,
-            modifier = modifier,
+            modifier = modifier.then(jumpModifier),
+            onTextLayout = { result -> if (jumpHit != null && hitLayout == null) hitLayout = result },
         )
         return
     }
@@ -273,12 +312,15 @@ private fun MarkdownText(
     // 显现裁剪按字素边界逐帧变化，关闭像素对齐可避免裁剪边缘抖动。
     val animatedStyle = remember(style) { style.copy(textMotion = TextMotion.Animated) }
     Text(
-        text = block.text,
+        text = displayText,
         style = animatedStyle,
         softWrap = softWrap,
         inlineContent = inlineContent,
-        modifier = modifier.smoothTextReveal(revealState),
-        onTextLayout = { layout -> revealState.onTextLayout(block.text.text, layout, atomicSpans) },
+        modifier = modifier.smoothTextReveal(revealState).then(jumpModifier),
+        onTextLayout = { layout ->
+            if (jumpHit != null && hitLayout == null) hitLayout = layout
+            revealState.onTextLayout(block.text.text, layout, atomicSpans)
+        },
     )
 }
 

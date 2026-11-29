@@ -175,9 +175,48 @@ internal class AgentAppState(
     // era: 跳转令牌（递减累加，触发滚动 + 1.6s 高亮）
     private var searchJumpToken = 0L
 
-    fun jumpToMessage(messageId: String) {
+    fun jumpToMessage(messageId: String, query: String? = null) {
         searchJumpToken += 1
-        homeState = homeState.copy(searchJump = io.github.mangi.eta.ui.model.SearchJumpUiState(messageId, searchJumpToken))
+        homeState = homeState.copy(
+            searchJump = io.github.mangi.eta.ui.model.SearchJumpUiState(
+                messageId = messageId,
+                token = searchJumpToken,
+                query = query,
+            ),
+        )
+    }
+
+    /**
+     * era: 会话导航跳转。目标消息可能还在更早的分页里，先翻页再交给消息列表定位到命中行。
+     */
+    fun jumpToMessageFromNav(messageId: String, query: String) {
+        val conversationId = conversationPaneState.selectedConversationId
+        scope.launch {
+            if (conversationId != null) revealMessage(conversationId, messageId)
+            jumpToMessage(messageId, query.takeIf { it.isNotBlank() })
+        }
+    }
+
+    /**
+     * era: 把「目标消息可能还在更早分页里」的翻页逻辑抽出来，搜索与导航共用。
+     * 每页等排版完成（最多 2s），总计最多翻 10 页；翻不到就停在当前窗口。
+     */
+    private suspend fun revealMessage(conversationId: String, messageId: String) {
+        repeat(10) {
+            val state = conversationsById[conversationId] ?: return
+            if (state.messages.any { it.id == messageId }) return
+            if (!state.hasEarlierMessages) return
+            val before = state.messageStartIndex
+            loadEarlierMessages()
+            var waited = 0
+            while (waited < 40) {
+                delay(50)
+                val now = conversationsById[conversationId] ?: return
+                if (now.messageStartIndex != before) break
+                if (now.messages.any { it.id == messageId }) break
+                waited += 1
+            }
+        }
     }
 
     fun consumeSearchJump() {
@@ -1187,24 +1226,9 @@ internal class AgentAppState(
     private suspend fun jumpToSearchHit(conversationId: String) {
         if (conversationPaneState.searchQuery.isBlank()) return
         val messageId = conversationSearchHits[conversationId]?.messageId ?: return
-        repeat(10) {
-            val state = conversationsById[conversationId] ?: return
-            if (state.messages.any { it.id == messageId }) {
-                jumpToMessage(messageId)
-                return
-            }
-            if (!state.hasEarlierMessages) return
-            val before = state.messageStartIndex
-            loadEarlierMessages()
-            var waited = 0
-            while (waited < 40) {
-                delay(50)
-                val now = conversationsById[conversationId] ?: return
-                if (now.messageStartIndex != before) break
-                if (now.messages.any { it.id == messageId }) break
-                waited += 1
-            }
-        }
+        revealMessage(conversationId, messageId)
+        // era: 带上搜索词，命中落在正文里时同样定位到那一行并给命中词加色
+        jumpToMessage(messageId, conversationPaneState.searchQuery.trim())
     }
 
     fun retryConversationLoad() {

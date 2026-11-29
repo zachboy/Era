@@ -54,11 +54,15 @@ import io.github.mangi.eta.data.repository.RuntimeConfigRepository
 import io.github.mangi.eta.ui.screens.settings.AppearanceSettingsScreen
 import io.github.mangi.eta.ui.IncomingShareRequest
 import io.github.mangi.eta.ui.screens.settings.SettingsScreen
+import androidx.compose.runtime.CompositionLocalProvider
 import io.github.mangi.eta.ui.components.ChatImagePreviewHost
+import io.github.mangi.eta.ui.components.ConversationNavigatorSheet
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
+import io.github.mangi.eta.ui.components.LocalOpenConversationNavigator
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
 import io.github.mangi.eta.ui.model.AgentHomeAction
+import io.github.mangi.eta.ui.model.navEntries
 import io.github.mangi.eta.ui.model.AgentMemoryAction
 import io.github.mangi.eta.ui.model.AgentSkillsAction
 import io.github.mangi.eta.ui.model.AgentSystemEnhanceAction
@@ -199,6 +203,9 @@ fun AgentAppRoot(
     }
 
     var conversationPaneOpen by rememberSaveable { mutableStateOf(false) }
+    // era: 会话导航面板开关；入口回调做成一次性实例，避免 CompositionLocal 反复失效
+    var conversationNavigatorOpen by remember { mutableStateOf(false) }
+    val openConversationNavigator = remember { { conversationNavigatorOpen = true } }
     var conversationRenameTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var conversationDeleteTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var conversationExportTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
@@ -439,6 +446,9 @@ fun AgentAppRoot(
             ) {
                     entry<AppRoute.Home>(swipeDismiss = activeSwipeDismiss) {
                         RoutedShell(route = AppRoute.Home, applyShellPadding = false) { shellPadding ->
+                            CompositionLocalProvider(
+                                LocalOpenConversationNavigator provides openConversationNavigator,
+                            ) {
                             AgentHomeScreen(
                                 state = agentState.homeState,
                                 modelPickerState = agentState.modelPickerState,
@@ -507,6 +517,19 @@ fun AgentAppRoot(
                                 historyLoadState = agentState.historyLoadState,
                                 isDrawerOpen = conversationPaneOpen,
                             )
+                            // era: 会话导航面板（常驻 + show 控制，进出动画正常）
+                            ConversationNavigatorSheet(
+                                show = conversationNavigatorOpen,
+                                messagesKey = agentState.homeState.messages,
+                                latestMessageId = agentState.homeState.messages.lastOrNull()?.id,
+                                onDismiss = { conversationNavigatorOpen = false },
+                                onJump = { messageId, query ->
+                                    conversationNavigatorOpen = false
+                                    agentState.jumpToMessageFromNav(messageId, query)
+                                },
+                                entriesFor = { query -> agentState.homeState.navEntries(query) },
+                            )
+                            }
                         }
                     }
                     entry<AppRoute.Browser> { route ->
