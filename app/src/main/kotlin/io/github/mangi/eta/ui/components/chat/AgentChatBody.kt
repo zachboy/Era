@@ -1,5 +1,6 @@
 package io.github.mangi.eta.ui.components.chat
 
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -410,6 +411,7 @@ private fun AgentChatScaffold(
         ),
         bottomBar = {
             AgentChatBottomBar(
+                modelPickerState = modelPickerState,
                 input = input,
                 imeAvoidanceEnabled = !isDrawerOpen,
                 isCompacting = isCompacting,
@@ -1130,6 +1132,7 @@ internal fun resolveFinalResultMessageIds(
 @Composable
 private fun AgentChatBottomBar(
     imeAvoidanceEnabled: Boolean,
+    modelPickerState: AgentModelPickerUiState,
     input: String,
     isCompacting: Boolean,
     contextUsage: AgentContextUsageUi,
@@ -1166,6 +1169,17 @@ private fun AgentChatBottomBar(
         baseInsets = WindowInsets.navigationBars,
         fixedBottomPadding = 10.dp,
     )
+    // era: 输入栏下方那块空白（10dp + 导航栏高度）做成点击区，点一下唤起输入法
+    val density = LocalDensity.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val inputFocusRequester = remember { FocusRequester() }
+    val focusInput: () -> Unit = {
+        inputFocusRequester.requestFocus()
+        keyboard?.show()
+    }
+    val bottomTapHeight = with(density) {
+        bottomBarInsets.getBottom(density).toDp()
+    } + 10.dp
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -1192,6 +1206,8 @@ private fun AgentChatBottomBar(
         ) {
             AgentChatInputBar(
                 input = input,
+                focusRequester = inputFocusRequester,
+                modelPickerState = modelPickerState,
                 isCompacting = isCompacting,
                 contextUsage = contextUsage,
                 showContextUsage = showContextUsage,
@@ -1226,6 +1242,17 @@ private fun AgentChatBottomBar(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        // era: 输入栏下方空白可点，聚焦输入框并唤起键盘
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(bottomTapHeight)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { focusInput() },
+        )
     }
 }
 

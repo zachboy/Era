@@ -57,6 +57,8 @@ import io.github.mangi.eta.ui.screens.settings.SettingsScreen
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.mangi.eta.ui.components.ChatImagePreviewHost
 import io.github.mangi.eta.ui.components.ConversationNavigatorSheet
+import io.github.mangi.eta.ui.components.LocalOpenModelPicker
+import io.github.mangi.eta.ui.components.chat.EraModelPickerSheet
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
 import io.github.mangi.eta.ui.components.LocalOpenConversationNavigator
@@ -206,6 +208,9 @@ fun AgentAppRoot(
     // era: 会话导航面板开关；入口回调做成一次性实例，避免 CompositionLocal 反复失效
     var conversationNavigatorOpen by remember { mutableStateOf(false) }
     val openConversationNavigator = remember { { conversationNavigatorOpen = true } }
+    // era: 输入栏模型面板（同样根层常驻，避免被底部栏裁剪）
+    var modelPickerOpen by remember { mutableStateOf(false) }
+    val openModelPicker = remember { { modelPickerOpen = true } }
     var conversationRenameTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var conversationDeleteTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var conversationExportTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
@@ -448,6 +453,7 @@ fun AgentAppRoot(
                         RoutedShell(route = AppRoute.Home, applyShellPadding = false) { shellPadding ->
                             CompositionLocalProvider(
                                 LocalOpenConversationNavigator provides openConversationNavigator,
+                                LocalOpenModelPicker provides openModelPicker,
                             ) {
                             AgentHomeScreen(
                                 state = agentState.homeState,
@@ -528,6 +534,16 @@ fun AgentAppRoot(
                                     agentState.jumpToMessageFromNav(messageId, query)
                                 },
                                 entriesFor = { query -> agentState.homeState.navEntries(query) },
+                            )
+                            // era: 模型选择面板（常驻 + show 控制）
+                            EraModelPickerSheet(
+                                show = modelPickerOpen,
+                                state = agentState.modelPickerState,
+                                onDismiss = { modelPickerOpen = false },
+                                onModelSelected = { modelId ->
+                                    modelPickerOpen = false
+                                    agentState.selectModel(modelId)
+                                },
                             )
                             }
                         }

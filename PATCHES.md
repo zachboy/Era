@@ -155,3 +155,12 @@
 - 面板不再传 `title`，删掉「会话导航」四字（三语 conversation_navigator_title 一并删除，避免死字符串）。
 - 内容顶部改为 `innerPadding.top + 6.dp`，搜索框自身去掉顶部 4dp：层级变成 拖拽条 → 搜索框 → 列表，紧凑排列，列表多显示约一行半。
 - 行样式、徽章、字号、「跳到最新」按钮、搜索框宽度保持 era.12 的 v4 风格，未改。
+
+## era.15（4.0.0-era.15 / versionCode 2026112820）输入栏整块：模型按钮 + 去语音 + 思考 chip 只留图标 + 底部空白可点
+
+- 模型按钮：新增 `ui/components/chat/EraModelPickerButton.kt`（只显示 `ModelBrandMark` 当前模型 logo，40dp，与相邻按钮同尺寸）与 `EraModelPickerSheet.kt`（GlassBottomSheet + `ModelPickerSheetContent`，搜索/服务商分组/选中态与设置页同一套；每次打开换 session 清搜索词）。
+- 面板放在**根层**（AgentAppRoot，与会话导航面板同层）常驻渲染，只用 show 控制；入口回调用 `LocalOpenModelPicker`（与 `LocalOpenConversationNavigator` 同文件），避免被底部栏高度裁剪，也不碰 glassPopupAnchor / GlassTransformPopup 两个老坑。
+- 去掉语音输入：删 `SpeechDictationButton`、`SpeechInputFeedback`、`rememberSpeechInput` 初始化、`recognitionEnabled`/`holdCancelling`/`isHoldingSpeech` 及其描边与占位文案分支，`submitCurrentDraft` 里的 `dictation.cancel()` 一并删除；`SpeechControls.kt` 与语音设置页保留。
+- 思考 chip 只留图标：`chipContent` 去掉文字与间距，仅 `ic_atom` 15dp；胶囊内边距 10dp → 8dp；读屏语义仍为 `chat_reasoning_effort`。删掉不再使用的 `reasoning_chip_off` / `reasoning_chip_default` 三语文案。
+- 输入栏下方空白可点：`focusRequester` 从 InputBar 提升到 `AgentChatBottomBar`（新增 `focusRequester: FocusRequester?` 参数），底部（10dp + 导航栏高度）加透明点击层 `requestFocus()` + 键盘；同时补回 v3.4.4 的「输入卡片整块可点」（点卡片空白也聚焦）。
+- 最终按钮行：附件 → 思考(图标) … 上下文用量 → 模型 → 发送/停止。

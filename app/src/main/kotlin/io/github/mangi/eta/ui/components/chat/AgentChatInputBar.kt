@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -54,7 +53,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,15 +88,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.mangi.eta.R
 import io.github.mangi.eta.data.model.ReasoningEffort
-import io.github.mangi.eta.data.repository.SpeechSettingsRepository
 import io.github.mangi.eta.ui.markdown.EditorialLineHeightStyle
 import io.github.mangi.eta.ui.model.AgentContextUsageUi
 import io.github.mangi.eta.ui.model.PendingFileReferenceUi
 import io.github.mangi.eta.ui.model.PendingImageUi
 import io.github.mangi.eta.ui.model.QueuedMessageUi
-import io.github.mangi.eta.ui.components.SpeechDictationButton
-import io.github.mangi.eta.ui.components.SpeechInputFeedback
-import io.github.mangi.eta.ui.components.rememberSpeechInput
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
@@ -117,14 +111,13 @@ import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
+import io.github.mangi.eta.ui.model.AgentModelPickerUiState
 import io.github.mangi.eta.ui.components.LocalOpenConversationNavigator
 import io.github.mangi.eta.ui.components.LocalRoleplayChat
-import io.github.mangi.eta.ui.components.StatusError
 import io.github.mangi.eta.ui.components.TopLayer
 import io.github.mangi.eta.ui.components.color
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
@@ -149,6 +142,7 @@ internal fun AgentChatInputBar(
     isStreaming: Boolean,
     reasoningEffort: ReasoningEffort,
     availableReasoningEfforts: List<ReasoningEffort>,
+    modelPickerState: AgentModelPickerUiState,
     pendingImages: List<PendingImageUi>,
     pendingFileReferences: List<PendingFileReferenceUi>,
     queuedMessages: List<QueuedMessageUi> = emptyList(),
@@ -173,50 +167,16 @@ internal fun AgentChatInputBar(
     onAttachFilePath: (String) -> Unit,
     onRemoveFileReference: (String) -> Unit,
     onCancelMessageEdit: () -> Unit,
+    // era: 由底部栏注入的焦点请求器，用于让输入栏下方空白区也能唤起输入法
+    focusRequester: FocusRequester? = null,
     glassBackdrop: Backdrop? = null,
     modifier: Modifier = Modifier,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val hapticFeedback = LocalHapticFeedback.current
-    val focusRequester = remember { FocusRequester() }
+    // era: 焦点请求器可由底部栏注入（输入栏下方空白区同样能唤起输入法）
+    val resolvedFocusRequester = focusRequester ?: remember { FocusRequester() }
     val textFieldState = rememberTextFieldState(initialText = input)
-    val speechSettings by remember { SpeechSettingsRepository.settingsFlow() }.collectAsStateWithLifecycle(initialValue = null)
-    val recognitionEnabled = speechSettings?.recognitionEnabled == true
-    val dictation = rememberSpeechInput(
-        onHoldResult = { recognized ->
-            val spoken = recognized.trim()
-            if (spoken.isEmpty()) return@rememberSpeechInput
-            val draft = textFieldState.text.toString()
-            val toSubmit = if (draft.isBlank()) {
-                spoken
-            } else {
-                textFieldState.edit {
-                    val range = selection
-                    replace(range.min, range.max, spoken)
-                    selection = TextRange(range.min + spoken.length)
-                }
-                textFieldState.text.toString().trim()
-            }
-            textFieldState.clearText()
-            onSubmit(toSubmit)
-        },
-        onResult = { recognized ->
-            textFieldState.edit {
-                val range = selection
-                replace(range.min, range.max, recognized)
-                selection = TextRange(range.min + recognized.length)
-            }
-        },
-    )
-    val dictationState by dictation.state.collectAsStateWithLifecycle()
-    var holdCancelling by remember { mutableStateOf(false) }
-    val isHoldingSpeech =
-        dictationState.active && dictationState.holdToTalk &&
-            dictationState.phase != io.github.mangi.eta.agent.voice.ui.EtaSpeechPhase.RECOGNIZING
-    LaunchedEffect(isHoldingSpeech) {
-        if (!isHoldingSpeech) holdCancelling = false
-    }
-    LaunchedEffect(isEditingMessage, recognitionEnabled) { dictation.cancel() }
     var wasEditingMessage by remember { mutableStateOf(isEditingMessage) }
     var syncedVersion by remember { mutableIntStateOf(inputSyncVersion) }
     val canSend = textFieldState.text.isNotBlank() ||
@@ -231,7 +191,7 @@ internal fun AgentChatInputBar(
             textFieldState.setTextAndPlaceCursorAtEnd(input)
         }
         if (isEditingMessage || (versionChanged && input.isNotEmpty() && focusInputOnSync)) {
-            focusRequester.requestFocus()
+            resolvedFocusRequester.requestFocus()
             keyboard?.show()
         }
         wasEditingMessage = isEditingMessage
@@ -248,7 +208,6 @@ internal fun AgentChatInputBar(
             onOpen = openConversationNavigator,
             modifier = Modifier.fillMaxWidth(),
         )
-        if (recognitionEnabled) SpeechInputFeedback(dictation, holdCancelling = holdCancelling)
         AnimatedVisibility(
             visible = queuedMessages.isNotEmpty(),
             enter = fadeIn(tween(160)) + expandVertically(
@@ -344,20 +303,8 @@ internal fun AgentChatInputBar(
             MiuixTheme.colorScheme.surfaceContainer
         }
         val defaultInputBorderColor = MiuixTheme.colorScheme.outline.copy(alpha = 0.5f)
-        val inputBorderColor by animateColorAsState(
-            targetValue = when {
-                isHoldingSpeech && holdCancelling -> StatusError.copy(alpha = 0.45f)
-                isHoldingSpeech -> MiuixTheme.colorScheme.primary.copy(alpha = 0.38f)
-                else -> defaultInputBorderColor
-            },
-            animationSpec = tween(durationMillis = 180),
-            label = "input_container_border",
-        )
-        val inputBorderWidth by animateDpAsState(
-            targetValue = if (isHoldingSpeech) 1.dp else 0.5.dp,
-            animationSpec = tween(durationMillis = 160),
-            label = "input_container_border_width",
-        )
+        val inputBorderColor = defaultInputBorderColor
+        val inputBorderWidth = 0.5.dp
         val inputShape = remember { GlassShape(24.dp) }
         var inputContainerTopPx by remember { mutableFloatStateOf(0f) }
         Box(
@@ -393,13 +340,14 @@ internal fun AgentChatInputBar(
                                 cornerRadius = 24.dp,
                             ),
                     )
-                    .then(
-                        if (isHoldingSpeech && glassBackdrop != null && isRuntimeShaderSupported()) {
-                            Modifier.border(inputBorderWidth, inputBorderColor, inputShape)
-                        } else {
-                            Modifier
-                        },
-                    )
+                    // era: 输入卡片整块接点击，空白处也聚焦输入框唤起键盘（照 v3.4.4）
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        resolvedFocusRequester.requestFocus()
+                        keyboard?.show()
+                    }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
             ) {
                 Box(
@@ -416,20 +364,9 @@ internal fun AgentChatInputBar(
                     )
                     val character = LocalRoleplayChat.current
                     if (textFieldState.text.isBlank()) {
-                        val hintColor by animateColorAsState(
-                            targetValue = when {
-                                isHoldingSpeech && holdCancelling -> StatusError
-                                isHoldingSpeech -> MiuixTheme.colorScheme.primary
-                                else -> MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            },
-                            animationSpec = tween(durationMillis = 150),
-                            label = "input_hint_color",
-                        )
+                        val hintColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         Text(
                             text = when {
-                                isHoldingSpeech && holdCancelling ->
-                                    stringResource(R.string.speech_hold_release_to_cancel)
-                                isHoldingSpeech -> stringResource(R.string.voice_release_to_send)
                                 // 角色对话的占位文字跟随角色，避免“交给 Eta”打断沉浸感。
                                 character != null && isStreaming ->
                                     stringResource(R.string.chat_character_typing, character.characterName)
@@ -445,7 +382,7 @@ internal fun AgentChatInputBar(
                         state = textFieldState,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .focusRequester(focusRequester),
+                            .focusRequester(resolvedFocusRequester),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
                         textStyle = inputTextStyle.copy(color = MiuixTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
@@ -508,20 +445,16 @@ internal fun AgentChatInputBar(
                             Spacer(modifier = Modifier.width(2.dp))
                         }
 
-                        if (recognitionEnabled) {
-                            SpeechDictationButton(
-                                controller = dictation,
-                                enabled = !isCompacting,
-                                holdCancelling = holdCancelling,
-                                onHoldCancellingChange = { holdCancelling = it },
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                        }
+                        // era: 模型按钮（面板由根层常驻渲染，这里只负责请求打开）
+                        EraModelPickerButton(
+                            state = modelPickerState,
+                            enabled = !isStreaming,
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
 
                         val showStreamingSend = isStreaming && !isCompacting && canSend
                         val submitCurrentDraft: (Boolean) -> Unit = { interrupt ->
                             if (canSend) {
-                                dictation.cancel()
                                 val submittedText = textFieldState.text.toString()
                                 textFieldState.clearText()
                                 if (interrupt) {
@@ -704,11 +637,6 @@ private fun ThinkingEffortChip(
         label = "thinking_border",
     )
 
-    val chipLabel = when (effort) {
-        ReasoningEffort.OFF -> stringResource(R.string.reasoning_chip_off)
-        ReasoningEffort.DEFAULT -> stringResource(R.string.reasoning_chip_default)
-        else -> effort.displayName
-    }
     val accessibilityLabel = stringResource(R.string.chat_reasoning_effort, effort.displayName)
     val interactionSource = remember { MutableInteractionSource() }
     val useTransformPopup = binaryToggleTarget == null
@@ -718,26 +646,14 @@ private fun ThinkingEffortChip(
         anchorBottomPx = chipBottomPx,
         measuredHeightPx = measuredPopupHeightPx,
     )
+    // era: 只保留原子图标，状态靠颜色区分，胶囊更紧凑
     val chipContent: @Composable () -> Unit = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.ic_atom),
-                contentDescription = null,
-                modifier = Modifier.size(14.5.dp),
-                tint = contentColor,
-            )
-            Spacer(modifier = Modifier.width(5.dp))
-            Text(
-                text = chipLabel,
-                style = MiuixTheme.textStyles.footnote1.copy(
-                    fontSize = 12.5.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                color = contentColor,
-                maxLines = 1,
-            )
-        }
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_atom),
+            contentDescription = null,
+            modifier = Modifier.size(15.dp),
+            tint = contentColor,
+        )
     }
 
     Box(modifier = modifier) {
@@ -782,7 +698,7 @@ private fun ThinkingEffortChip(
                 .semantics {
                     contentDescription = accessibilityLabel
                 }
-                .padding(horizontal = 10.dp, vertical = 5.dp),
+                .padding(horizontal = 8.dp, vertical = 5.dp),
         ) {
             chipContent()
         }
@@ -805,7 +721,7 @@ private fun ThinkingEffortChip(
                                 .clip(CircleShape)
                                 .background(bgColor, CircleShape)
                                 .border(0.5.dp, borderColor, CircleShape)
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                                .padding(horizontal = 8.dp, vertical = 5.dp),
                         ) {
                             chipContent()
                         }
