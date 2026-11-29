@@ -922,17 +922,13 @@ internal fun AgentConversationMessages(
                                 onRegenerateMessage = onRegenerateMessage,
                                 onSelectReplyCandidate = onSelectReplyCandidate,
                                 onEditGeneratedImage = if (!assistantOverlay) onEditGeneratedImage else null,
+                                // era: 跳转只给命中词加色，整条消息保持原样（不再铺卡片底色）
                                 modifier = if (isJumpTarget) {
-                                    itemModifier
-                                        .onGloballyPositioned { coordinates ->
-                                            if (jumpAnchor.itemTop == null) {
-                                                jumpAnchor.itemTop = coordinates.positionInRoot().y
-                                            }
+                                    itemModifier.onGloballyPositioned { coordinates ->
+                                        if (jumpAnchor.itemTop == null) {
+                                            jumpAnchor.itemTop = coordinates.positionInRoot().y
                                         }
-                                        .background(
-                                            MiuixTheme.colorScheme.primary.copy(alpha = 0.10f),
-                                            RoundedCornerShape(12.dp),
-                                        )
+                                    }
                                 } else {
                                     itemModifier
                                 },

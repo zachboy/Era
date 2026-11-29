@@ -80,7 +80,7 @@ internal fun ConversationNavigatorSheet(
         title = stringResource(R.string.conversation_navigator_title),
         onDismissRequest = onDismiss,
         insideMargin = DpSize(0.dp, 0.dp),
-    ) { _ ->
+    ) { innerPadding ->
         var query by remember { mutableStateOf("") }
         // 每次重新打开都从目录态开始，避免上次的搜索词留在面板里。
         LaunchedEffect(show) { if (show) query = "" }
@@ -98,10 +98,13 @@ internal fun ConversationNavigatorSheet(
         val sheetHeight = with(density) {
             LocalWindowInfo.current.containerSize.height.toDp()
         } * NavigatorSheetHeightFraction
+        // era: GlassBottomSheet 把「拖拽条 + 居中标题」画在内容之上，内容从面板顶部开始，
+        // era: 必须先让出 innerPadding 的顶部高度，否则搜索框会压住标题。其余留白仍按原样。
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(sheetHeight)
+                .padding(top = innerPadding.calculateTopPadding())
                 .navigationBarsPadding(),
         ) {
             InputField(

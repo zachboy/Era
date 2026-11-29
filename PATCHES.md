@@ -143,3 +143,9 @@
 - 侧栏口径统一：ConversationSearch.matches 删掉 Thinking / ToolActivity / ToolSummary 三个分支，与 ConversationSearchRepository 的 DB 扫描（只扫 user/assistant）一致，修掉「打开过的会话能凭思考/工具命中、没打开的不能」的不一致；侧栏搜索点击也带查询词，同样精确到行。
 - 文案：8 条 conversation_navigator_* × values / Hans / Hant（英文 AI、繁体「助理」避免标签截断）。
 - 已知边界：代码块保持不折行，命中在超长代码行右侧时需横滑查看；命中块 markdown 尚未解析完（>20 帧）时退化为滚到消息卡片。
+
+
+## era.13（4.0.0-era.13 / versionCode 2026112818）跳转高亮收窄 + 导航面板标题让位
+
+- 跳转高亮只保留命中词：AgentChatBody 去掉跳转目标消息 item 上的 `.background(primary@10%)`，卡片与整段不再染色；`onGloballyPositioned` 记录 item 顶边的逻辑保留（精确滚动仍需要）。侧栏搜索跳转走同一通道，同样只标命中词。
+- 会话导航面板标题被搜索框压住：`GlassBottomSheet` 把「拖拽条 + 居中标题」画在内容之上、content 从面板顶部开始；改为消费 content 的 `innerPadding`，用 `padding(top = innerPadding.calculateTopPadding())` 让出标题区。行样式、徽章、字号、「跳到最新」按钮全部维持 era.12 的 v4 风格，未改。
