@@ -15,7 +15,7 @@ import java.util.Locale
  */
 internal object CanvasRoutingPolicy {
 
-    const val VIRTUAL_DISPLAY_NAME = "EtaAgentVirtualDisplay"
+    const val VIRTUAL_DISPLAY_NAME = "EraAgentVirtualDisplay"
 
     // DisplayManager 公开与内部受信任虚拟屏标志位（AOSP DisplayManager.java）
     const val FLAG_PUBLIC = 1 shl 0

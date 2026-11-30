@@ -84,7 +84,7 @@ internal class AppContainer(
                 SpeechOssUpload(appContext).retryPending(appContext)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                AndroidAgentLogger.warn("Eta speech cleanup unavailable: type=${error.javaClass.simpleName}")
+                AndroidAgentLogger.warn("Era speech cleanup unavailable: type=${error.javaClass.simpleName}")
             }
         }
         applicationScope.launch {

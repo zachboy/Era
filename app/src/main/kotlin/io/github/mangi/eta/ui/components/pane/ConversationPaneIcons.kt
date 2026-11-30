@@ -18,7 +18,7 @@ internal object ConversationPaneIcons {
      */
     val BrandEta: ImageVector by lazy {
         ImageVector.Builder(
-            name = "PaneBrandEta",
+            name = "PaneBrandEra",
             defaultWidth = 24.dp,
             defaultHeight = 24.dp,
             viewportWidth = 24f,

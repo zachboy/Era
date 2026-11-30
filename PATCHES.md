@@ -192,3 +192,14 @@
 - 字号层级：通道标题 footnote1(12sp) → 14sp Medium + onSurface 主色（更明显）；模型名 body1(16sp) → 12sp Medium；模型图标 20dp → 16dp；行高 34dp、垂直内边距 6dp。
   做法：给共用 `GlassModelPopupItem` 加 `compact: Boolean = false` 参数，默认不传时行为完全不变（顶栏弹窗沿用原样式）。
 - 动画：锚点从「按钮上沿 - 6dp - 380dp」改回「按钮上沿 - 6dp」。弹窗固定 280dp 高后按钮下方空间不足，库自动向上展开，缩放/模糊动画的原点回到按钮本身。
+
+## era.20（4.0.0-era.20 / versionCode 2026112825）品牌残留 Cleanup：Eta → Era
+
+- 只改用户可见文本与功能品牌，不动包名/类名/文件名/注释。
+- 字符串资源：27 个 strings*.xml（含 values 主文件与 strings_*.xml 分文件、简繁），共 147 处值里的 Eta → Era；key 名一律不动。含 agent_accessibility_label、通知历史/语音识别服务名、思考中、输入提示、浏览器、Root 授权提示等。
+- Kotlin 字符串字面量：57 个文件、102 处，含
+  - 系统提示词 `BuiltinProviders`（"你是 Era，运行在 Android 设备上的 AI 助手…"）
+  - 助手显示名 `AssistantBinding`、内置角色作者 `CharacterRepository`、设置页助手名
+  - UA（`OAuthHttpClient`、`ProviderRequestHeaders`）、MCP client name、PhoneProviderAccess
+  - 无障碍/Root/语音/调度/画布等工具说明与错误文案、AppStrings 回退文案、WakeLock tag、VirtualDisplay 名称、日志 TAG（ModuleConfig）
+- 三语补全（繁体上游缺 105 条）按决定**不做**：经核实与上游 v4.0.0 完全一致，不是我们引入的缺口。

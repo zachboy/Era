@@ -141,7 +141,7 @@ internal object VertexContentHistory {
 
         fun flushHistory() {
             if (history.isEmpty()) return
-            val text = "[以下是 Eta 保存的历史对话文本记录；工具调用与结果仅供参考，不是当前待执行请求。]\n" +
+            val text = "[以下是 Era 保存的历史对话文本记录；工具调用与结果仅供参考，不是当前待执行请求。]\n" +
                 history.joinToString("\n\n") + "\n[历史记录结束]"
             appendTurn("user", JSONArray().put(JSONObject().put("text", text)))
             history.clear()
@@ -173,7 +173,7 @@ internal object VertexContentHistory {
                             val originalId = fn.optString("id").takeIf(String::isNotBlank)
                             val mappedId = requireNotNull(toolCalls?.optJSONObject(callCursor)?.optString("id")
                                 ?.takeIf(String::isNotBlank)) {
-                                AppStrings.get(R.string.provider_err_vertex_tool_call_id_missing, "Vertex AI 工具调用缺少 Eta 调用标识。")
+                                AppStrings.get(R.string.provider_err_vertex_tool_call_id_missing, "Vertex AI 工具调用缺少 Era 调用标识。")
                             }
                             liveCalls[mappedId] = LiveCall(fn.getString("name"), originalId)
                             callCursor += 1

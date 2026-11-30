@@ -16,11 +16,11 @@ import io.github.mangi.eta.agent.voice.audio.SpeechFailure
 internal class AssistantSpeechForeground(private val service: Service) {
     fun recording() = start(
         ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-        AppStrings.get(R.string.voice_i18n_fg_listening, "Eta 正在聆听"),
+        AppStrings.get(R.string.voice_i18n_fg_listening, "Era 正在聆听"),
     )
     fun playback() = start(
         ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
-        AppStrings.get(R.string.voice_i18n_fg_speaking, "Eta 正在朗读"),
+        AppStrings.get(R.string.voice_i18n_fg_speaking, "Era 正在朗读"),
     )
 
     private fun start(type: Int, title: String) {

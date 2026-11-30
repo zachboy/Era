@@ -305,7 +305,7 @@ internal object VirtualDisplayCommandMain {
             AccessibilityProtectionProtocol.HEALTH_AUTHORITY,
             userId,
             binderToken,
-            "EtaVirtualDisplay",
+            "EraVirtualDisplay",
         ) ?: return null
 
         return try {

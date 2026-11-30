@@ -888,7 +888,7 @@ private fun PowerAssistantTarget.displayName(): String =
     when (this) {
         PowerAssistantTarget.OEM -> stringResource(R.string.power_assistant_system_default)
         PowerAssistantTarget.GEMINI -> "Gemini"
-        PowerAssistantTarget.ETA -> "Eta"
+        PowerAssistantTarget.ETA -> "Era"
     }
 
 private fun isAgentAccessibilityEnabled(context: Context): Boolean {

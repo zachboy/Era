@@ -114,14 +114,14 @@ internal object EtaBackupValidation {
     private fun validateHeader(document: EtaBackupDocument) {
         if (document.format != EtaBackupDocument.FORMAT) {
             throw EtaBackupException(
-                AppStrings.get(R.string.backup_err_not_eta_backup, "这不是 Eta 备份文件"),
+                AppStrings.get(R.string.backup_err_not_eta_backup, "这不是 Era 备份文件"),
             )
         }
         if (document.schemaVersion !in 1..EtaBackupDocument.SCHEMA_VERSION) {
             throw EtaBackupException(
                 AppStrings.get(
                     R.string.backup_err_unsupported_version,
-                    "不支持的 Eta 备份版本：%1\$d",
+                    "不支持的 Era 备份版本：%1\$d",
                     document.schemaVersion,
                 ),
             )
