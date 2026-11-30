@@ -208,7 +208,6 @@ fun AgentAppRoot(
     // era: 会话导航面板开关；入口回调做成一次性实例，避免 CompositionLocal 反复失效
     // era: 角色卡切换（数据源；面板在顶栏就地弹出）
     val characterLibrary = remember { CharacterLibraryStore(context, uiScope) }
-    LaunchedEffect(Unit) { characterLibrary.loadLibrary() }
     var conversationNavigatorOpen by remember { mutableStateOf(false) }
     val openConversationNavigator = remember { { conversationNavigatorOpen = true } }
     var conversationRenameTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
@@ -369,6 +368,7 @@ fun AgentAppRoot(
                 )
             },
             selectedCharacterId = agentState.homeState.roleplay?.characterId,
+            onCharacterSwitcherOpen = { characterLibrary.loadLibrary() },
             onSelectCharacter = { characterId ->
                 if (characterId == null) {
                     agentState.bindRoleplayToCurrentConversation(null)

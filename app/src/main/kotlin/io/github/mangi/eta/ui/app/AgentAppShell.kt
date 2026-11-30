@@ -126,6 +126,8 @@ internal fun AgentAppShell(
     characterSwitchOptions: List<CharacterSwitchOption> = emptyList(),
     selectedCharacterId: String? = null,
     onSelectCharacter: (String?) -> Unit = {},
+    // era: 打开角色切换前刷新角色库（导入/删除后不用重启）
+    onCharacterSwitcherOpen: () -> Unit = {},
     onDismissConversationPane: () -> Unit,
     onSearchConversations: (String) -> Unit,
     onNewConversation: () -> Unit,
@@ -196,6 +198,7 @@ internal fun AgentAppShell(
                         characterSwitchOptions = characterSwitchOptions,
                         selectedCharacterId = selectedCharacterId,
                         onSelectCharacter = onSelectCharacter,
+                        onCharacterSwitcherOpen = onCharacterSwitcherOpen,
                         onNewConversation = onNewConversation,
                         onOpenTerminal = onOpenTerminal,
                         onOpenBrowser = onOpenBrowser,
@@ -309,6 +312,7 @@ private fun AgentTopBar(
     characterSwitchOptions: List<CharacterSwitchOption>,
     selectedCharacterId: String?,
     onSelectCharacter: (String?) -> Unit,
+    onCharacterSwitcherOpen: () -> Unit,
     onNewConversation: () -> Unit,
     onOpenTerminal: () -> Unit,
     onOpenBrowser: () -> Unit,
@@ -333,6 +337,7 @@ private fun AgentTopBar(
             characterSwitchOptions = characterSwitchOptions,
             selectedCharacterId = selectedCharacterId,
             onSelectCharacter = onSelectCharacter,
+            onCharacterSwitcherOpen = onCharacterSwitcherOpen,
             onNewConversation = onNewConversation,
             onOpenTerminal = onOpenTerminal,
             onOpenBrowser = onOpenBrowser,
@@ -363,6 +368,7 @@ private fun HomeTopBar(
     characterSwitchOptions: List<CharacterSwitchOption> = emptyList(),
     selectedCharacterId: String? = null,
     onSelectCharacter: (String?) -> Unit = {},
+    onCharacterSwitcherOpen: () -> Unit = {},
     onNewConversation: () -> Unit = {},
     onOpenTerminal: () -> Unit = {},
     onOpenBrowser: () -> Unit = {},
@@ -402,7 +408,10 @@ private fun HomeTopBar(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                ) { characterPopupOpen = true }
+                ) {
+                    onCharacterSwitcherOpen()
+                    characterPopupOpen = true
+                }
                 .onGloballyPositioned { characterButtonBounds = it.boundsInWindow() },
             contentAlignment = Alignment.Center,
         ) {
