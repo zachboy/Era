@@ -1526,4 +1526,6 @@
     <!-- era: 角色卡切换 -->
     <string name="character_switch_none">一般對話</string>
     <string name="character_switch_action">切換角色</string>
+  <string name="speech_tts_system">系統語音</string>
+  <string name="speech_system_voice_note">音色、語言與語速跟隨手機系統的語音合成設定。</string>
 </resources>

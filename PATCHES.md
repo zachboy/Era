@@ -212,3 +212,15 @@
 - 角色列表来自 `CharacterLibraryStore`（AppRoot 持有实例，面板打开时 loadLibrary），角色 → binding 复用 `startConversation(id)` 的构造逻辑。
 - 修：侧栏搜索框展开时页签行还显示（`pane_tabs` 条件补 `!searchActive`）。
 - 底部统计入口按决定不做。
+
+## era.26（4.0.0-era.26 / versionCode 2026112831）移植本地 TTS（系统语音）
+
+- 数据层：`TtsProvider` 增加 `SYSTEM`（插在 NONE 之后；设置按枚举名序列化，旧配置不受影响）。
+- 新增 `agent/voice/tts/SystemTtsSpeaker.kt`（移植自 beta）：常驻 Android TextToSpeech 引擎，初始化/播报均有超时与取消，离线音色优先、语言/语速/音调校验、失败码映射。
+- `SpeechProtocol`：`SpeechFailure` 增加可选 `detail`（便于排查，不展示）；`validateSpeechSettings` 对 SYSTEM 直接放行（不需要云端凭据）。
+- 流式/逐段合成：SYSTEM 归入“不支持整篇流式”的分支；`synthesizeSpeech` 对 SYSTEM 直接报错（不会走到）。
+- `SpeechPlaybackController`：新增 SYSTEM 分支，正文按 300 字分块交给 `SystemTtsSpeaker` 逐段播报；`stop()` 同时停止系统引擎，播放结束回到正常状态。
+- 设置页：服务列表多出「系统语音」；连接/音色/风格等云端字段对 SYSTEM 隐藏，音色区给出一条说明（音色、语言、语速跟随系统设置）。
+- 朗读入口：助手消息操作行新增 `SpeechReadAloudButton`（已有组件，未启用语音时自行隐藏）；播放中显示停止。
+- 三语文案：speech_tts_system、speech_system_voice_note。
+- 未做（后续可选）：系统语音下的语速/音调滑块（当前固定 1.0）。

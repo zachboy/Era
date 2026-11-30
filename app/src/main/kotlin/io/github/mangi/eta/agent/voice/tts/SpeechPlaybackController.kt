@@ -6,6 +6,7 @@ import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.model.SpeechCredentials
 import io.github.mangi.eta.data.model.SpeechSettings
+import io.github.mangi.eta.data.model.TtsProvider
 import io.github.mangi.eta.data.repository.SpeechSettingsRepository
 import java.io.Closeable
 import kotlinx.coroutines.CancellationException
@@ -76,6 +77,12 @@ internal class SpeechPlaybackController(
                     )
                 }
                 lease?.requestPlaybackFocus { beforePlayback(); playbackActive = true }
+                // era: 系统语音（本地 TTS）直接由引擎播报，不经过音频输出管线
+                if (config.tts == TtsProvider.SYSTEM) {
+                    speakWithSystemEngine(readable, config)
+                    if (session == generation) mutableState.value = SpeechPlaybackState(messageId)
+                    return@launch
+                }
                 val player = createOutput()
                 output = player
                 playChunks(config, secrets, SpeechText.chunks(readable), player) {
@@ -169,8 +176,21 @@ internal class SpeechPlaybackController(
         }
     }
 
+    /** era: 按小段把正文交给系统语音引擎逐段播报，stop() 时立即打断。 */
+    private suspend fun speakWithSystemEngine(readable: String, config: SpeechSettings) {
+        val chunks = SpeechText.chunks(readable, SystemTtsChunkLimit)
+        chunks.forEach { chunk ->
+            SystemTtsSpeaker.speak(
+                context = context,
+                text = chunk,
+                language = config.language,
+            )
+        }
+    }
+
     fun stop() {
         generation++
+        SystemTtsSpeaker.stop()
         output?.close(); output = null
         job?.cancel(); job = null
         lease?.close(); lease = null
@@ -186,6 +206,9 @@ private sealed interface SpeechQueueItem {
 }
 
 private const val PREFETCH_CHUNKS = 2
+
+/** era: 系统语音单次播报的长度上限：引擎对超长文本会直接失败。 */
+private const val SystemTtsChunkLimit = 300
 
 internal interface SpeechAudioOutput : Closeable {
     fun write(bytes: ByteArray)

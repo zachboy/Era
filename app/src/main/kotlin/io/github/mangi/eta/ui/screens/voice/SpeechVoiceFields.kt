@@ -19,6 +19,7 @@ internal fun SpeechVoiceSection(store: SpeechSettingsStore) {
     val settings = store.settings
     val voice = when (settings.tts) {
         TtsProvider.NONE -> return
+        TtsProvider.SYSTEM -> return
         TtsProvider.QWEN -> settings.qwenVoice
         TtsProvider.DOUBAO -> settings.doubaoVoice
         TtsProvider.GEMINI -> settings.geminiTts.voice
@@ -34,6 +35,7 @@ internal fun SpeechVoiceSection(store: SpeechSettingsStore) {
         store.edit(
             when (settings.tts) {
                 TtsProvider.NONE -> settings
+                TtsProvider.SYSTEM -> settings
                 TtsProvider.QWEN -> settings.copy(qwenVoice = it)
                 TtsProvider.DOUBAO -> settings.copy(doubaoVoice = it)
                 TtsProvider.GEMINI -> settings.copy(geminiTts = settings.geminiTts.copy(voice = it))
@@ -86,6 +88,7 @@ internal fun SpeechVoiceSection(store: SpeechSettingsStore) {
                     TtsProvider.MIMO -> R.string.speech_mimo_voice_note
                     TtsProvider.DEEPSEEK -> R.string.speech_deepseek_voice_note
                     TtsProvider.NONE -> error("No synthesis provider")
+                    TtsProvider.SYSTEM -> R.string.speech_system_voice_note
                 },
             ),
         )

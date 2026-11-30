@@ -1015,6 +1015,8 @@ private fun AgentMessageBlock(
                     // era: 打开分层复制
                     onClick = { showSelectionCopy = true },
                 )
+                // era: 本地 TTS 朗读入口（未启用语音时按钮自己隐藏）
+                SpeechReadAloudButton(messageId = message.id, text = message.content)
                 // era: 刷新/删除常驻显示（不再受 showMessageActions 限制）
                 TooltipBox(text = stringResource(R.string.ui_regenerate_2e1905), enabled = messageActionsEnabled) {
                         AnswerActionButton(
