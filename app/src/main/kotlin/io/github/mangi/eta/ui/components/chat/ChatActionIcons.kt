@@ -14,8 +14,6 @@ import androidx.compose.ui.unit.dp
  */
 internal object ChatActionIcons {
     private const val STROKE = 1.35f
-    /** era: 喇叭图形比其它图标空，单独加粗一档才与复制/刷新齐平 */
-    private const val VOLUME_STROKE = 1.5f
 
     val Copy: ImageVector by lazy {
         icon("ChatCopy") {
@@ -75,31 +73,30 @@ internal object ChatActionIcons {
         icon("ChatVolume") {
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = VOLUME_STROKE,
+                strokeLineWidth = STROKE,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
-                // era: 整体放大，和复制/刷新保持同样的视觉体量
-                moveTo(1.9f, 5.9f)
-                horizontalLineTo(4.7f)
-                lineTo(9.0f, 2.6f)
-                verticalLineTo(13.4f)
-                lineTo(4.7f, 10.1f)
-                horizontalLineTo(1.9f)
-                quadTo(1.3f, 10.1f, 1.3f, 9.5f)
-                verticalLineTo(6.5f)
-                quadTo(1.3f, 5.9f, 1.9f, 5.9f)
+                moveTo(2.2f, 6.3f)
+                horizontalLineTo(4.6f)
+                lineTo(8.1f, 3.3f)
+                verticalLineTo(12.7f)
+                lineTo(4.6f, 9.7f)
+                horizontalLineTo(2.2f)
+                quadTo(1.6f, 9.7f, 1.6f, 9.1f)
+                verticalLineTo(6.9f)
+                quadTo(1.6f, 6.3f, 2.2f, 6.3f)
                 close()
             }
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = VOLUME_STROKE,
+                strokeLineWidth = STROKE,
                 strokeLineCap = StrokeCap.Round,
             ) {
-                moveTo(10.8f, 5.4f)
-                quadTo(12.4f, 8.0f, 10.8f, 10.6f)
-                moveTo(13.1f, 3.5f)
-                quadTo(15.6f, 8.0f, 13.1f, 12.5f)
+                moveTo(10.6f, 5.7f)
+                quadTo(12.1f, 8.0f, 10.6f, 10.3f)
+                moveTo(12.6f, 3.9f)
+                quadTo(15.0f, 8.0f, 12.6f, 12.1f)
             }
         }
     }

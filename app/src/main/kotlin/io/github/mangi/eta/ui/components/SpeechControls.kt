@@ -845,7 +845,7 @@ internal fun SpeechReadAloudButton(messageId: String, text: String) {
         ),
         onClick = { if (active) controller.stop() else controller.speak(messageId, text) },
         tint = if (active) MiuixTheme.colorScheme.primary else null,
-        // era: 与复制/刷新同一套描边图标，只略大 1dp
-        iconSize = 17.dp,
+        // era: 图形保持上游原始版本，仅整体放大渲染
+        iconSize = 20.dp,
     )
 }
