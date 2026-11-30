@@ -1016,8 +1016,6 @@ private fun AgentMessageBlock(
                     // era: 打开分层复制
                     onClick = { showSelectionCopy = true },
                 )
-                // era: 本地 TTS 朗读入口（未启用语音时按钮自己隐藏）
-                SpeechReadAloudButton(messageId = message.id, text = message.content)
                 // era: 刷新/删除常驻显示（不再受 showMessageActions 限制）
                 TooltipBox(text = stringResource(R.string.ui_regenerate_2e1905), enabled = messageActionsEnabled) {
                         AnswerActionButton(
@@ -1027,14 +1025,8 @@ private fun AgentMessageBlock(
                             enabled = messageActionsEnabled,
                         )
                     }
-                    TooltipBox(text = stringResource(R.string.ui_delete_3755f5), enabled = messageActionsEnabled) {
-                        AnswerActionButton(
-                            icon = ChatActionIcons.Trash,
-                            contentDescription = stringResource(R.string.ui_delete_this_conversation_3f351b),
-                            onClick = onDelete,
-                            enabled = messageActionsEnabled,
-                        )
-                    }
+                    // era: 删除移入 ⋯ 菜单，常驻行固定为「复制 / 刷新 / 朗读」
+                    SpeechReadAloudButton(messageId = message.id, text = message.content)
                     if (!assistantOverlay && message.usage != null && message.usage.hasPerformanceStats) {
                         TurnStatsPill(
                             usage = message.usage,
