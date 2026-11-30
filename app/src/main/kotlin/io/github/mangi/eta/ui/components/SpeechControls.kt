@@ -837,13 +837,6 @@ internal fun SpeechReadAloudButton(messageId: String, text: String) {
     if (!LocalSpeechPlaybackEnabled.current) return
     val state by controller.state.collectAsStateWithLifecycle()
     val active = state.messageId == messageId
-    // era: 播报失败时把原因弹出来，避免"点了没反应"
-    val toastContext = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(state.error) {
-        val error = state.error ?: return@LaunchedEffect
-        android.widget.Toast.makeText(toastContext, error, android.widget.Toast.LENGTH_SHORT).show()
-        controller.stop()
-    }
     AnswerActionButton(
         icon = if (active) ChatActionIcons.Stop else ChatActionIcons.Volume,
         contentDescription = stringResource(

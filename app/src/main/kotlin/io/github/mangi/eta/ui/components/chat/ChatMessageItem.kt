@@ -111,6 +111,7 @@ import io.github.mangi.eta.ui.model.ThinkingMessageUi
 import io.github.mangi.eta.ui.model.ToolActivityMessageUi
 import io.github.mangi.eta.ui.model.ToolSummaryMessageUi
 import io.github.mangi.eta.ui.model.UserMessageUi
+import io.github.mangi.eta.ui.components.LocalSpeechPlayback
 import io.github.mangi.eta.ui.components.SpeechReadAloudButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -1050,6 +1051,7 @@ private fun AgentMessageBlock(
                     )
                 }
                 // era: 助手消息 ⋯按钮（玻璃弹窗）
+                val speechPlayback = LocalSpeechPlayback.current
                 MessageActionMenu(
                     expanded = showAgentMenu,
                     onExpandedChange = { showAgentMenu = it },
@@ -1061,7 +1063,11 @@ private fun AgentMessageBlock(
                     onRollback = onRollback,
                     onBranch = if (showBranchAction) onBranch else null,
                     onInfo = { showInfo = true },
-                    onReadAloud = if (allowSpeech) { { /* era: TTS 本体后加 */ } } else null,
+                    onReadAloud = if (allowSpeech && speechPlayback != null) {
+                        { speechPlayback.speak(message.id, message.content) }
+                    } else {
+                        null
+                    },
                 )
             }
         }
