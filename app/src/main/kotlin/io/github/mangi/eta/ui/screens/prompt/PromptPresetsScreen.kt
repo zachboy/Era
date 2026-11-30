@@ -251,6 +251,12 @@ internal fun PromptPresetsScreen(
                     summary = presetSummary(preset, toolsAllLabel),
                     onClick = { pendingApply = preset },
                 )
+                if (preset.name.isNotBlank()) {
+                    ArrowPreference(
+                        title = stringResource(R.string.prompt_preset_edit),
+                        onClick = { onEditPreset(preset.name) },
+                    )
+                }
             }
         }
 
