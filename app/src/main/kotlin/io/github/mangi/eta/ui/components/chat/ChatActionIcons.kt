@@ -77,15 +77,16 @@ internal object ChatActionIcons {
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
-                moveTo(2.2f, 6.3f)
+                // era: 整体放大，和复制/刷新保持同样的视觉体量
+                moveTo(1.9f, 6.2f)
                 horizontalLineTo(4.6f)
-                lineTo(8.1f, 3.3f)
-                verticalLineTo(12.7f)
-                lineTo(4.6f, 9.7f)
-                horizontalLineTo(2.2f)
-                quadTo(1.6f, 9.7f, 1.6f, 9.1f)
-                verticalLineTo(6.9f)
-                quadTo(1.6f, 6.3f, 2.2f, 6.3f)
+                lineTo(8.4f, 3.0f)
+                verticalLineTo(13.0f)
+                lineTo(4.6f, 9.8f)
+                horizontalLineTo(1.9f)
+                quadTo(1.4f, 9.8f, 1.4f, 9.3f)
+                verticalLineTo(6.7f)
+                quadTo(1.4f, 6.2f, 1.9f, 6.2f)
                 close()
             }
             path(
@@ -93,8 +94,8 @@ internal object ChatActionIcons {
                 strokeLineWidth = STROKE,
                 strokeLineCap = StrokeCap.Round,
             ) {
-                moveTo(10.6f, 5.7f)
-                quadTo(12.1f, 8.0f, 10.6f, 10.3f)
+                moveTo(10.4f, 5.6f)
+                quadTo(11.9f, 8.0f, 10.4f, 10.4f)
                 moveTo(12.6f, 3.9f)
                 quadTo(15.0f, 8.0f, 12.6f, 12.1f)
             }

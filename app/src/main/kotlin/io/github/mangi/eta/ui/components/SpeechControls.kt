@@ -107,7 +107,6 @@ import kotlin.random.Random
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.VolumeUp
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.squircle.squircleBorder
@@ -840,8 +839,7 @@ internal fun SpeechReadAloudButton(messageId: String, text: String) {
     val state by controller.state.collectAsStateWithLifecycle()
     val active = state.messageId == messageId
     AnswerActionButton(
-        // era: 换成填充喇叭，比描边音量图标更醒目
-        icon = if (active) ChatActionIcons.Stop else MiuixIcons.Glass.VolumeUp,
+        icon = if (active) ChatActionIcons.Stop else ChatActionIcons.Volume,
         contentDescription = stringResource(
             if (active) R.string.speech_read_stop else R.string.speech_read_aloud,
         ),
