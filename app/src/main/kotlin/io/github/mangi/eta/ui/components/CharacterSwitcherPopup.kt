@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.mangi.eta.R
 import io.github.mangi.eta.ui.components.TopLayer
 import io.github.mangi.eta.ui.model.CharacterSwitchOption
@@ -185,6 +186,7 @@ internal fun CharacterSwitchBadge(
             )
         }
     } else {
+        // era: 首字徽标——字号跟着徽标尺寸走，主文字色 + 加粗，避免看起来像装饰。
         Box(
             modifier = Modifier
                 .size(size)
@@ -194,8 +196,10 @@ internal fun CharacterSwitchBadge(
         ) {
             Text(
                 text = name.take(1),
-                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                fontSize = (size.value * 0.52f).sp,
+                lineHeight = (size.value * 0.6f).sp,
+                fontWeight = FontWeight.Bold,
+                color = MiuixTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
         }
