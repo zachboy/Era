@@ -168,19 +168,6 @@ internal object AgentModelClient {
             executionContext,
             extraSystemContext,
         ).length()
-        // era: 预设工具白名单（null = 不限制；空列表 = 一个都不给）
-        fun filterByPresetAllowed(tools: JSONArray, allowed: List<String>?): JSONArray {
-            if (allowed == null) return tools
-            val names = allowed.toHashSet()
-            val filtered = JSONArray()
-            for (index in 0 until tools.length()) {
-                val tool = tools.optJSONObject(index) ?: continue
-                val name = tool.optJSONObject("function")?.optString("name").orEmpty()
-                if (name in names) filtered.put(tool)
-            }
-            return filtered
-        }
-
         fun toolsFor(capabilities: AgentToolCapabilities): JSONArray {
             if (rewriteReply) return JSONArray()
             val tools = AgentToolCatalog.build(
@@ -200,7 +187,11 @@ internal object AgentModelClient {
             for (index in 0 until additionalTools.length()) {
                 tools.put(additionalTools.opt(index))
             }
-            val presetFiltered = filterByPresetAllowed(tools, config.presetAllowedTools)
+            val presetFiltered = io.github.mangi.eta.agent.model.catalog.PromptPresetToolPolicy.filter(
+                tools,
+                config.presetAllowedTools,
+                config.presetIncludeDynamicTools,
+            )
             return toolFilter?.invoke(presetFiltered) ?: presetFiltered
         }
         val tools = toolsFor(initialCapabilities)
@@ -411,6 +402,7 @@ internal object AgentModelClient {
         // era: 提示词预设（追加指令 + 工具白名单，null 表示不限制）
         val presetInstruction: String = "",
         val presetAllowedTools: List<String>? = null,
+        val presetIncludeDynamicTools: Boolean = false,
     ) {
         val usesHostedWebSearch: Boolean
             get() = hostedWebSearchEnabled && when (providerType) {

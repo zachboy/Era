@@ -6,6 +6,7 @@ import io.github.mangi.eta.agent.accessibility.AgentAccessibilityKeeper
 import io.github.mangi.eta.agent.browser.BrowserSessionRegistry
 import io.github.mangi.eta.agent.model.AgentConversationCodec
 import io.github.mangi.eta.agent.model.catalog.AgentConversationToolCatalog
+import io.github.mangi.eta.agent.model.catalog.PromptPresetToolPolicy
 import io.github.mangi.eta.agent.tool.chat.ConversationHistoryTool
 import io.github.mangi.eta.data.db.EtaDatabase
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
@@ -377,7 +378,12 @@ internal class AgentRuntimeRunExecutor(
                     null
                 }
             val runToolExecutor = AgentModelClient.ToolExecutor { call ->
-                if (request.config.presetAllowedTools?.let { call.name !in it } == true) {
+                if (!PromptPresetToolPolicy.allows(
+                        call.name,
+                        request.config.presetAllowedTools,
+                        request.config.presetIncludeDynamicTools,
+                    )
+                ) {
                     return@ToolExecutor AgentModelClient.ToolResult(
                         JSONObject()
                             .put("ok", false)

@@ -235,3 +235,14 @@
 - `AgentAppState` 每次 run 读取生效快照写入 config。
 - 新增 `ui/screens/prompt/{PromptPresetsScreen,PromptPresetEditorScreen}.kt` + 路由 `PromptPresets` / `PromptPresetEditor` + 设置入口。
 - 三语文案 45 条（values / zh-Hans / zh-Hant）。
+
+## era.36~39 预设完善
+
+- era.36 修复预设页 LazyColumn 底部占位 key 冲突（ScaffoldPage 已内置 bottom_spacer）。
+- era.37 内置预设增加编辑入口（保存另存副本）。
+- era.38 预设改为点击后在弹窗内选择「编辑 / 套用」，自定义预设另有「删除」，卡片不再挂操作行。
+- era.39 编辑页重排：名称、说明、追加指令各自一张卡，追加指令下方显示字数；
+  列表显示「使用中」；新增「允许其它工具」开关与 `PromptPreset.includeDynamicTools` /
+  `ActivePromptPreset.includeDynamicTools` / `ModelConfig.presetIncludeDynamicTools`；
+  请求侧与执行侧统一走 `PromptPresetToolPolicy`，新增 `AgentBuiltinToolNames` 区分内置与动态工具
+  （技能 / Subagent / MCP），导入导出 JSON 增加 `include_dynamic_tools`。

@@ -1679,4 +1679,8 @@
   <string name="prompt_preset_editor_saved">已保存「%1$s」</string>
   <string name="prompt_preset_editor_need_name">先给预设起个名字</string>
   <string name="prompt_preset_editor_loading">加载中…</string>
+  <string name="prompt_preset_in_use">使用中</string>
+  <string name="prompt_preset_editor_dynamic_tools">允许其它工具</string>
+  <string name="prompt_preset_editor_dynamic_tools_hint">白名单之外的技能、Subagent 与 MCP 工具仍然放行。</string>
+  <string name="prompt_preset_editor_chars">%1$d 字</string>
 </resources>

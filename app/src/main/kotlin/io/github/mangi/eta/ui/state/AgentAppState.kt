@@ -2459,6 +2459,7 @@ internal class AgentAppState(
                 reasoningEffort = runReasoningEffort,
                 presetInstruction = activePromptPreset.instruction,
                 presetAllowedTools = activePromptPreset.allowedTools,
+                presetIncludeDynamicTools = activePromptPreset.includeDynamicTools,
             )
             if (config == null) {
                 withContext(Dispatchers.Main) {

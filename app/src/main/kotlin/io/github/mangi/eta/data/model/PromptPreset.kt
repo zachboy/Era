@@ -14,6 +14,7 @@ data class PromptPreset(
     val description: String = "",
     val instruction: String = "",
     val allowedTools: List<String>? = null,
+    val includeDynamicTools: Boolean = false,
     val builtin: Boolean = false,
     val createdAt: Long = 0L,
 ) {
@@ -44,6 +45,7 @@ data class ActivePromptPreset(
     val name: String = "",
     val instruction: String = "",
     val allowedTools: List<String>? = null,
+    val includeDynamicTools: Boolean = false,
     val appliedAt: Long = 0L,
     val version: Int = 0,
 ) {

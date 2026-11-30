@@ -122,6 +122,7 @@ internal fun PromptPresetsScreen(
 
     val defaultLabel = stringResource(R.string.prompt_preset_default)
     val toolsAllLabel = stringResource(R.string.prompt_preset_tools_all)
+    val inUseLabel = stringResource(R.string.prompt_preset_in_use)
 
     ScaffoldPage(
         title = stringResource(R.string.prompt_preset_title),
@@ -133,7 +134,9 @@ internal fun PromptPresetsScreen(
                 show = pendingApply != null,
                 backdrop = backdrop,
                 title = applyTarget?.let { preset -> preset.name.ifBlank { defaultLabel } },
-                summary = applyTarget?.let { preset -> presetSummary(preset, toolsAllLabel) },
+                summary = applyTarget?.let { preset ->
+                    presetSummary(preset, toolsAllLabel, isInUse(preset, active), inUseLabel)
+                },
                 onDismissRequest = { pendingApply = null },
                 onDismissFinished = { if (pendingApply == null) retainedApply = null },
             ) {
@@ -300,7 +303,7 @@ internal fun PromptPresetsScreen(
             ) {
                 ArrowPreference(
                     title = preset.name.ifBlank { defaultLabel },
-                    summary = presetSummary(preset, toolsAllLabel),
+                    summary = presetSummary(preset, toolsAllLabel, isInUse(preset, active), inUseLabel),
                     onClick = { pendingApply = preset },
                 )
             }
@@ -322,7 +325,7 @@ internal fun PromptPresetsScreen(
             ) {
                 ArrowPreference(
                     title = preset.name,
-                    summary = presetSummary(preset, toolsAllLabel),
+                    summary = presetSummary(preset, toolsAllLabel, isInUse(preset, active), inUseLabel),
                     onClick = { pendingApply = preset },
                 )
             }
@@ -368,15 +371,27 @@ internal fun PromptPresetsScreen(
 }
 
 @Composable
-private fun presetSummary(preset: PromptPreset, toolsAllLabel: String): String {
+private fun presetSummary(
+    preset: PromptPreset,
+    toolsAllLabel: String,
+    inUse: Boolean,
+    inUseLabel: String,
+): String {
     val tools = if (preset.usesAllTools) {
         toolsAllLabel
     } else {
         stringResource(R.string.prompt_preset_tools_count, preset.toolCount)
     }
     val head = preset.description.ifBlank { preset.instruction.take(30) }
-    return if (head.isBlank()) tools else "$head · $tools"
+    val base = if (head.isBlank()) tools else "$head · $tools"
+    return if (inUse) "$inUseLabel · $base" else base
 }
+
+private fun isInUse(preset: PromptPreset, active: ActivePromptPreset): Boolean =
+    active.name == preset.name &&
+        active.instruction == preset.instruction &&
+        active.allowedTools == preset.allowedTools &&
+        active.includeDynamicTools == preset.includeDynamicTools
 
 private fun exportFileName(name: String): String {
     val safe = name.ifBlank { "preset" }

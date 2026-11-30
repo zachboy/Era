@@ -1699,4 +1699,8 @@
   <string name="prompt_preset_editor_saved">Saved “%1$s”</string>
   <string name="prompt_preset_editor_need_name">Give the preset a name first</string>
   <string name="prompt_preset_editor_loading">Loading…</string>
+  <string name="prompt_preset_in_use">In use</string>
+  <string name="prompt_preset_editor_dynamic_tools">Allow other tools</string>
+  <string name="prompt_preset_editor_dynamic_tools_hint">Skills, subagents and MCP tools outside the allowlist are still allowed.</string>
+  <string name="prompt_preset_editor_chars">%1$d chars</string>
 </resources>

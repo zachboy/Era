@@ -59,6 +59,7 @@ internal object PromptPresetStore {
                 name = preset.name,
                 instruction = preset.instruction,
                 allowedTools = preset.allowedTools,
+                includeDynamicTools = preset.includeDynamicTools,
                 appliedAt = System.currentTimeMillis(),
                 version = previous.version + 1,
             ),
@@ -91,6 +92,7 @@ internal object PromptPresetStore {
             description = "",
             instruction = active.instruction,
             allowedTools = active.allowedTools,
+            includeDynamicTools = active.includeDynamicTools,
         )
     }
 
@@ -166,6 +168,7 @@ internal object PromptPresetStore {
             instruction = (json.optString("instruction").ifBlank { json.optString("append_instructions") })
                 .take(PromptPreset.MAX_INSTRUCTION_CHARS),
             allowedTools = tools,
+            includeDynamicTools = json.optBoolean("include_dynamic_tools") || json.optBoolean("includeDynamicTools"),
         )
     }.getOrNull()
 
@@ -174,6 +177,7 @@ internal object PromptPresetStore {
         .put("name", preset.name)
         .put("description", preset.description)
         .put("instruction", preset.instruction)
+        .put("include_dynamic_tools", preset.includeDynamicTools)
         .put(
             "allowed_tools",
             preset.allowedTools?.let { list -> JSONArray().also { array -> list.forEach(array::put) } },

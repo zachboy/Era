@@ -30,7 +30,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 
-/** era: 预设编辑页 —— 名称、说明、追加指令与工具白名单。 */
+/** era: 预设编辑页 —— 名称、说明、追加指令各占一张卡，工具范围单独一节。 */
 @Composable
 internal fun PromptPresetEditorScreen(
     presetName: String?,
@@ -42,6 +42,7 @@ internal fun PromptPresetEditorScreen(
     var description by remember { mutableStateOf("") }
     var instruction by remember { mutableStateOf("") }
     var useAllTools by remember { mutableStateOf(true) }
+    var includeDynamicTools by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(setOf<String>()) }
     var fromBuiltin by remember { mutableStateOf(false) }
     var loaded by remember { mutableStateOf(false) }
@@ -53,6 +54,7 @@ internal fun PromptPresetEditorScreen(
             val current = PromptPresetStore.active()
             instruction = current.instruction
             useAllTools = current.usesAllTools
+            includeDynamicTools = current.includeDynamicTools
             selected = current.allowedTools?.toSet().orEmpty()
         } else {
             val found = (PromptPresetStore.custom() + PromptPresetStore.builtins(context))
@@ -62,6 +64,7 @@ internal fun PromptPresetEditorScreen(
                 description = found.description
                 instruction = found.instruction
                 useAllTools = found.usesAllTools
+                includeDynamicTools = found.includeDynamicTools
                 selected = found.allowedTools?.toSet().orEmpty()
                 fromBuiltin = found.builtin
             }
@@ -90,6 +93,7 @@ internal fun PromptPresetEditorScreen(
                         description = description,
                         instruction = instruction,
                         allowedTools = if (useAllTools) null else selected.toList().sorted(),
+                        includeDynamicTools = if (useAllTools) false else includeDynamicTools,
                     ),
                 )
                 Toast.makeText(
@@ -124,7 +128,7 @@ internal fun PromptPresetEditorScreen(
                 FooterHint(stringResource(R.string.prompt_preset_editor_loading))
             }
         } else {
-            item(key = "meta") {
+            item(key = "name") {
                 Card(
                     modifier = Modifier
                         .padding(horizontal = 12.dp)
@@ -135,6 +139,14 @@ internal fun PromptPresetEditorScreen(
                         value = name,
                         onChange = { name = it },
                     )
+                }
+            }
+            item(key = "description") {
+                Card(
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .padding(bottom = 12.dp),
+                ) {
                     SettingsTextField(
                         label = stringResource(R.string.prompt_preset_editor_description),
                         value = description,
@@ -146,7 +158,7 @@ internal fun PromptPresetEditorScreen(
                 Card(
                     modifier = Modifier
                         .padding(horizontal = 12.dp)
-                        .padding(bottom = 12.dp),
+                        .padding(bottom = 8.dp),
                 ) {
                     SettingsTextField(
                         label = stringResource(R.string.prompt_preset_editor_instruction),
@@ -156,6 +168,11 @@ internal fun PromptPresetEditorScreen(
                         onChange = { instruction = it },
                     )
                 }
+            }
+            item(key = "instruction_meta") {
+                FooterHint(
+                    stringResource(R.string.prompt_preset_editor_chars, instruction.length),
+                )
             }
             item(key = "instruction_hint") {
                 FooterHint(stringResource(R.string.prompt_preset_editor_instruction_hint))
@@ -182,6 +199,22 @@ internal fun PromptPresetEditorScreen(
                 }
             }
             if (!useAllTools) {
+                item(key = "dynamic_tools") {
+                    Card(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 8.dp),
+                    ) {
+                        SwitchPreference(
+                            title = stringResource(R.string.prompt_preset_editor_dynamic_tools),
+                            checked = includeDynamicTools,
+                            onCheckedChange = { includeDynamicTools = it },
+                        )
+                    }
+                }
+                item(key = "dynamic_tools_hint") {
+                    FooterHint(stringResource(R.string.prompt_preset_editor_dynamic_tools_hint))
+                }
                 toolsState.groups.forEach { group ->
                     item(key = "group_${group.id}") {
                         SmallTitle("${group.title} · ${group.tools.count { it.id in selected }}/${group.tools.size}")
