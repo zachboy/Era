@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
  */
 internal object ChatActionIcons {
     private const val STROKE = 1.35f
+    /** era: 喇叭渲染 20dp，视口内取 1.08 才与 16dp 图标的 1.35 屏幕粗细一致 */
+    private const val VOLUME_STROKE = 1.08f
 
     val Copy: ImageVector by lazy {
         icon("ChatCopy") {
@@ -73,7 +75,7 @@ internal object ChatActionIcons {
         icon("ChatVolume") {
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = STROKE,
+                strokeLineWidth = VOLUME_STROKE,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
@@ -90,7 +92,7 @@ internal object ChatActionIcons {
             }
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = STROKE,
+                strokeLineWidth = VOLUME_STROKE,
                 strokeLineCap = StrokeCap.Round,
             ) {
                 moveTo(10.6f, 5.7f)
