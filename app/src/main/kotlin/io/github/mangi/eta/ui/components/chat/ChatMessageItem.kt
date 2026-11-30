@@ -1090,6 +1090,8 @@ internal fun AnswerActionButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
     tint: Color? = null,
+    /** era: 个别图标（如喇叭）可单独放大，和相邻图标视觉齐平 */
+    iconSize: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Box(
@@ -1107,7 +1109,7 @@ internal fun AnswerActionButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(iconSize),
             tint = when {
                 !enabled -> MiuixTheme.colorScheme.disabledOnSurface
                 tint != null -> tint

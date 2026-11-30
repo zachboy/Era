@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
  */
 internal object ChatActionIcons {
     private const val STROKE = 1.35f
+    /** era: 喇叭图形比其它图标空，单独加粗一档才与复制/刷新齐平 */
+    private const val VOLUME_STROKE = 1.5f
 
     val Copy: ImageVector by lazy {
         icon("ChatCopy") {
@@ -73,31 +75,31 @@ internal object ChatActionIcons {
         icon("ChatVolume") {
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = STROKE,
+                strokeLineWidth = VOLUME_STROKE,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
                 // era: 整体放大，和复制/刷新保持同样的视觉体量
-                moveTo(1.9f, 6.2f)
-                horizontalLineTo(4.6f)
-                lineTo(8.4f, 3.0f)
-                verticalLineTo(13.0f)
-                lineTo(4.6f, 9.8f)
+                moveTo(1.9f, 5.9f)
+                horizontalLineTo(4.7f)
+                lineTo(9.0f, 2.6f)
+                verticalLineTo(13.4f)
+                lineTo(4.7f, 10.1f)
                 horizontalLineTo(1.9f)
-                quadTo(1.4f, 9.8f, 1.4f, 9.3f)
-                verticalLineTo(6.7f)
-                quadTo(1.4f, 6.2f, 1.9f, 6.2f)
+                quadTo(1.3f, 10.1f, 1.3f, 9.5f)
+                verticalLineTo(6.5f)
+                quadTo(1.3f, 5.9f, 1.9f, 5.9f)
                 close()
             }
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = STROKE,
+                strokeLineWidth = VOLUME_STROKE,
                 strokeLineCap = StrokeCap.Round,
             ) {
-                moveTo(10.4f, 5.6f)
-                quadTo(11.9f, 8.0f, 10.4f, 10.4f)
-                moveTo(12.6f, 3.9f)
-                quadTo(15.0f, 8.0f, 12.6f, 12.1f)
+                moveTo(10.8f, 5.4f)
+                quadTo(12.4f, 8.0f, 10.8f, 10.6f)
+                moveTo(13.1f, 3.5f)
+                quadTo(15.6f, 8.0f, 13.1f, 12.5f)
             }
         }
     }
