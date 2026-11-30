@@ -1,6 +1,9 @@
 package io.github.mangi.eta.ui.app
 
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import io.github.mangi.eta.R
 import io.github.mangi.eta.data.model.TtsProvider
 import io.github.mangi.eta.data.repository.SpeechSettingsRepository
+import io.github.mangi.eta.ui.components.CharacterAvatar
 import io.github.mangi.eta.ui.components.AdaptiveTopAppBar
 import io.github.mangi.eta.ui.components.EraPageTabsCapsule
 import io.github.mangi.eta.ui.components.WorkspaceBrowserPanel
@@ -112,6 +116,8 @@ internal fun AgentAppShell(
     isConversationPaneOpen: Boolean,
     onBack: () -> Unit,
     onOpenConversationPane: () -> Unit,
+    // era: 左上角角色卡切换入口
+    onOpenCharacterSwitcher: () -> Unit = {},
     onDismissConversationPane: () -> Unit,
     onSearchConversations: (String) -> Unit,
     onNewConversation: () -> Unit,
@@ -179,6 +185,7 @@ internal fun AgentAppShell(
                         backdrop = pageBackdrop,
                         onBack = onBack,
                         onOpenConversationPane = onOpenConversationPane,
+                        onOpenCharacterSwitcher = onOpenCharacterSwitcher,
                         onNewConversation = onNewConversation,
                         onOpenTerminal = onOpenTerminal,
                         onOpenBrowser = onOpenBrowser,
@@ -289,6 +296,7 @@ private fun AgentTopBar(
     backdrop: Backdrop?,
     onBack: () -> Unit,
     onOpenConversationPane: () -> Unit,
+    onOpenCharacterSwitcher: () -> Unit,
     onNewConversation: () -> Unit,
     onOpenTerminal: () -> Unit,
     onOpenBrowser: () -> Unit,
@@ -308,6 +316,9 @@ private fun AgentTopBar(
             backdrop = backdrop,
             isCurrentRoute = isCurrentRoute,
             onOpenConversationPane = onOpenConversationPane,
+            onOpenCharacterSwitcher = onOpenCharacterSwitcher,
+            characterName = homeCharacter?.characterName,
+            characterAvatarPath = homeCharacter?.avatarPath,
             onNewConversation = onNewConversation,
             onOpenTerminal = onOpenTerminal,
             onOpenBrowser = onOpenBrowser,
@@ -333,6 +344,9 @@ private fun HomeTopBar(
     backdrop: Backdrop? = null,
     isCurrentRoute: Boolean = true,
     onOpenConversationPane: () -> Unit = {},
+    onOpenCharacterSwitcher: () -> Unit = {},
+    characterName: String? = null,
+    characterAvatarPath: String? = null,
     onNewConversation: () -> Unit = {},
     onOpenTerminal: () -> Unit = {},
     onOpenBrowser: () -> Unit = {},
@@ -351,17 +365,26 @@ private fun HomeTopBar(
             .height(52.dp)
             .padding(horizontal = 12.dp),
     ) {
-        // era: 汉堡入口。v344 用 Icons.AutoMirrored.Outlined.ShortText，v4 改用现成玻璃图标。
+        // era: 左上角角色卡切换入口（原来是打开侧栏的汉堡；侧栏改为右滑打开）。
         IconButton(
-            onClick = onOpenConversationPane,
+            onClick = onOpenCharacterSwitcher,
             modifier = Modifier.align(Alignment.CenterStart),
         ) {
-            Icon(
-                imageVector = MiuixIcons.Glass.Sidebar,
-                contentDescription = stringResource(R.string.action_conversation_history),
-                modifier = Modifier.size(24.dp),
-                tint = MiuixTheme.colorScheme.onSurface,
-            )
+            if (characterAvatarPath != null) {
+                CharacterAvatar(
+                    name = characterName.orEmpty(),
+                    avatarPath = characterAvatarPath,
+                    size = 28.dp,
+                    shape = CircleShape,
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.Person,
+                    contentDescription = stringResource(R.string.character_switch_action),
+                    modifier = Modifier.size(24.dp),
+                    tint = MiuixTheme.colorScheme.onSurface,
+                )
+            }
         }
         // era: 三页胶囊绝对居中（聊天 | 工作区），替代原 GlassIconButton(Computer) 工作区入口。
         EraPageTabsCapsule(

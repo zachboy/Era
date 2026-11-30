@@ -1506,6 +1506,22 @@ internal class AgentAppState(
         persistConversations()
     }
 
+    /**
+     * era: 把角色绑定到当前会话（只影响后续对话，已有历史保留）。
+     * null 表示切回普通对话。
+     */
+    fun bindRoleplayToCurrentConversation(binding: io.github.mangi.eta.agent.roleplay.RoleplayBinding?) {
+        if (homeState.isStreaming || homeState.messageEdit != null) return
+        val updated = homeState.copy(
+            roleplay = binding,
+            conversationCharacterId = binding?.characterId,
+        )
+        homeState = updated
+        updateCurrentConversation(updated)
+        refreshConversationSummaries()
+        persistConversations()
+    }
+
     fun selectReplyCandidate(messageId: String, index: Int) {
         if (homeState.isStreaming || homeState.messageEdit != null || isBranchingCurrentConversation) return
         val updated = RoleplayConversationReducer.select(homeState, messageId, index) ?: return

@@ -1646,4 +1646,7 @@
     <string name="conversation_navigator_blank">Empty message</string>
     <string name="conversation_navigator_you">You</string>
     <string name="conversation_navigator_assistant">AI</string>
+    <!-- era: 角色卡切换 -->
+    <string name="character_switch_none">Regular chat</string>
+    <string name="character_switch_action">Switch character</string>
 </resources>

@@ -280,7 +280,7 @@ internal fun ConversationPanePanel(
                                         onDelete = onDeleteBatch,
                                     )
                                 }
-                            } else if (!isSearching) {
+                            } else if (!isSearching && !searchActive) {
                                 item(key = "pane_tabs") {
                                     PaneTabRow(
                                         foldersTab = foldersTab,

@@ -203,3 +203,12 @@
   - UA（`OAuthHttpClient`、`ProviderRequestHeaders`）、MCP client name、PhoneProviderAccess
   - 无障碍/Root/语音/调度/画布等工具说明与错误文案、AppStrings 回退文案、WakeLock tag、VirtualDisplay 名称、日志 TAG（ModuleConfig）
 - 三语补全（繁体上游缺 105 条）按决定**不做**：经核实与上游 v4.0.0 完全一致，不是我们引入的缺口。
+
+## era.21（4.0.0-era.21 / versionCode 2026112826）左上角改角色卡切换 + 搜索态隐藏页签行
+
+- 左上角按钮：汉堡（打开侧栏）→ 角色卡切换入口。有绑定角色时显示该角色头像（CharacterAvatar 28dp），否则显示人形图标；侧栏继续靠右滑打开（容器本身就带 anchoredDraggable，锚点 Closed/Open/Workspace）。
+- 新增 `CharacterSwitcherSheet`：玻璃半屏面板，第一行「普通对话」，其后角色卡列表（头像 + 名字，当前绑定打勾）；不提供角色库入口（侧栏卡片已有）。选中即绑定当前会话。
+- 新增 `AgentAppState.bindRoleplayToCurrentConversation(binding?)`：只改当前会话的角色绑定与 conversationCharacterId，保留已有历史；流式/编辑态时不响应。
+- 角色列表来自 `CharacterLibraryStore`（AppRoot 持有实例，面板打开时 loadLibrary），角色 → binding 复用 `startConversation(id)` 的构造逻辑。
+- 修：侧栏搜索框展开时页签行还显示（`pane_tabs` 条件补 `!searchActive`）。
+- 底部统计入口按决定不做。

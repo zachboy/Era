@@ -1523,4 +1523,7 @@
     <string name="conversation_navigator_blank">空訊息</string>
     <string name="conversation_navigator_you">你</string>
     <string name="conversation_navigator_assistant">助理</string>
+    <!-- era: 角色卡切换 -->
+    <string name="character_switch_none">一般對話</string>
+    <string name="character_switch_action">切換角色</string>
 </resources>
