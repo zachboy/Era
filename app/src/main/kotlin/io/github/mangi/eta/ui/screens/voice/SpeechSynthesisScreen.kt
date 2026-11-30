@@ -65,6 +65,30 @@ internal fun SpeechSynthesisScreen(onBack: () -> Unit) {
             item(key = "voice") {
                 SpeechVoiceSection(store)
             }
+            if (settings.tts == TtsProvider.SYSTEM) {
+                item(key = "system_tone") {
+                    SpeechGroupCard(title = stringResource(R.string.speech_group_system_tone)) {
+                        GlassDropdownPreference(
+                            title = stringResource(R.string.speech_rate),
+                            items = SpeechToneLabels,
+                            selectedIndex = SpeechToneValues.indexOfNearest(settings.speechRate),
+                            backdrop = currentGlassOverlayBackdrop(),
+                            onSelectedIndexChange = { index ->
+                                store.edit(settings.copy(speechRate = SpeechToneValues[index]))
+                            },
+                        )
+                        GlassDropdownPreference(
+                            title = stringResource(R.string.speech_pitch),
+                            items = SpeechToneLabels,
+                            selectedIndex = SpeechToneValues.indexOfNearest(settings.speechPitch),
+                            backdrop = currentGlassOverlayBackdrop(),
+                            onSelectedIndexChange = { index ->
+                                store.edit(settings.copy(speechPitch = SpeechToneValues[index]))
+                            },
+                        )
+                    }
+                }
+            }
             item(key = "preview") {
                 SpeechPreviewSection(store)
             }
@@ -134,4 +158,21 @@ private fun SpeechPreviewSection(store: SpeechSettingsStore) {
         }
         SpeechNote(stringResource(R.string.speech_preview_note))
     }
+}
+
+/** era: 系统语音语速/音调的可选倍率与就近匹配。 */
+private val SpeechToneValues = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+private val SpeechToneLabels = SpeechToneValues.map { String.format("%.2f×", it) }
+
+private fun List<Float>.indexOfNearest(value: Float): Int {
+    var best = 0
+    var bestDiff = Float.MAX_VALUE
+    forEachIndexed { index, candidate ->
+        val diff = kotlin.math.abs(candidate - value)
+        if (diff < bestDiff) {
+            bestDiff = diff
+            best = index
+        }
+    }
+    return best
 }

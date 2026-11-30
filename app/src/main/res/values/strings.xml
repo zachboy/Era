@@ -1651,4 +1651,7 @@
     <string name="character_switch_action">Switch character</string>
   <string name="speech_tts_system">System voice</string>
   <string name="speech_system_voice_note">Voice, language and speed follow the system TTS settings.</string>
+  <string name="speech_group_system_tone">Speed and pitch</string>
+  <string name="speech_rate">Speed</string>
+  <string name="speech_pitch">Pitch</string>
 </resources>

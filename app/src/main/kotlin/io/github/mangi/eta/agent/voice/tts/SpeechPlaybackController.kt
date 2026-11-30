@@ -183,6 +183,8 @@ internal class SpeechPlaybackController(
             SystemTtsSpeaker.speak(
                 context = context,
                 text = chunk,
+                rate = config.speechRate,
+                pitch = config.speechPitch,
                 language = config.language,
             )
         }

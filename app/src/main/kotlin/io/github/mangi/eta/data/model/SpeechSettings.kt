@@ -109,6 +109,9 @@ data class SpeechSettings(
     /** 聊天页回答完成后自动朗读最终回答；与助手浮窗的自动播报分开保存。 */
     val chatAutoSpeak: Boolean = false,
     val language: String = "",
+    /** era: 系统语音的语速与音调（云端合成接口不接受这两个参数）。 */
+    val speechRate: Float = 1f,
+    val speechPitch: Float = 1f,
     val qwenAsr: QwenSpeechConfig = QwenSpeechConfig(),
     val qwenTts: QwenSpeechConfig = QwenSpeechConfig(),
     val doubaoAsr: DoubaoSpeechConfig = DoubaoSpeechConfig(),

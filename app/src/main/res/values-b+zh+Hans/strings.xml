@@ -1631,4 +1631,7 @@
     <string name="character_switch_action">切换角色</string>
   <string name="speech_tts_system">系统语音</string>
   <string name="speech_system_voice_note">音色、语言与语速跟随手机系统的语音合成设置。</string>
+  <string name="speech_group_system_tone">语速与音调</string>
+  <string name="speech_rate">语速</string>
+  <string name="speech_pitch">音调</string>
 </resources>
