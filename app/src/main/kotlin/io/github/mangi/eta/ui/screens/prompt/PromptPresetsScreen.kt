@@ -25,7 +25,6 @@ import io.github.mangi.eta.data.model.PromptPreset
 import io.github.mangi.eta.data.repository.PromptPresetStore
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.FooterHint
-import io.github.mangi.eta.ui.components.PageBottomSpacer
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
 import kotlinx.coroutines.launch
@@ -320,9 +319,6 @@ internal fun PromptPresetsScreen(
 
         item(key = "hint") {
             FooterHint(stringResource(R.string.prompt_preset_footer_hint))
-        }
-        item(key = "bottom_spacer") {
-            PageBottomSpacer()
         }
     }
 }

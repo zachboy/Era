@@ -20,7 +20,6 @@ import io.github.mangi.eta.R
 import io.github.mangi.eta.data.model.PromptPreset
 import io.github.mangi.eta.data.repository.PromptPresetStore
 import io.github.mangi.eta.ui.components.FooterHint
-import io.github.mangi.eta.ui.components.PageBottomSpacer
 import io.github.mangi.eta.ui.components.PreferenceGroupItem
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.SettingsTextField
@@ -210,9 +209,6 @@ internal fun PromptPresetEditorScreen(
                         }
                     }
                 }
-            }
-            item(key = "bottom_spacer") {
-                PageBottomSpacer()
             }
         }
     }
