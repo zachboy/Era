@@ -56,7 +56,7 @@ import io.github.mangi.eta.ui.IncomingShareRequest
 import io.github.mangi.eta.ui.screens.settings.SettingsScreen
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.mangi.eta.ui.components.ChatImagePreviewHost
-import io.github.mangi.eta.ui.components.CharacterSwitcherSheet
+import io.github.mangi.eta.ui.model.CharacterSwitchOption
 import io.github.mangi.eta.ui.components.ConversationNavigatorSheet
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.LocalChatImagePreviewer
@@ -206,12 +206,9 @@ fun AgentAppRoot(
 
     var conversationPaneOpen by rememberSaveable { mutableStateOf(false) }
     // era: 会话导航面板开关；入口回调做成一次性实例，避免 CompositionLocal 反复失效
-    // era: 角色卡切换面板（左上角入口）
-    var characterSwitcherOpen by remember { mutableStateOf(false) }
+    // era: 角色卡切换（数据源；面板在顶栏就地弹出）
     val characterLibrary = remember { CharacterLibraryStore(context, uiScope) }
-    LaunchedEffect(characterSwitcherOpen) {
-        if (characterSwitcherOpen) characterLibrary.loadLibrary()
-    }
+    LaunchedEffect(Unit) { characterLibrary.loadLibrary() }
     var conversationNavigatorOpen by remember { mutableStateOf(false) }
     val openConversationNavigator = remember { { conversationNavigatorOpen = true } }
     var conversationRenameTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
@@ -364,7 +361,23 @@ fun AgentAppRoot(
             isConversationPaneOpen = conversationPaneOpen,
             onBack = { popRoute() },
             onOpenConversationPane = { conversationPaneOpen = true },
-            onOpenCharacterSwitcher = { characterSwitcherOpen = true },
+            characterSwitchOptions = characterLibrary.characters.map { profile ->
+                CharacterSwitchOption(
+                    id = profile.id,
+                    name = profile.card.name.ifBlank { profile.id },
+                    avatarPath = profile.avatarPath,
+                )
+            },
+            selectedCharacterId = agentState.homeState.roleplay?.characterId,
+            onSelectCharacter = { characterId ->
+                if (characterId == null) {
+                    agentState.bindRoleplayToCurrentConversation(null)
+                } else {
+                    characterLibrary.startConversation(characterId) { binding, _ ->
+                        agentState.bindRoleplayToCurrentConversation(binding)
+                    }
+                }
+            },
             onDismissConversationPane = { conversationPaneOpen = false },
             onSearchConversations = { query -> agentState.updateSearchQuery(query) },
             onNewConversation = { createConversation() },
@@ -537,22 +550,6 @@ fun AgentAppRoot(
                                     agentState.jumpToMessageFromNav(messageId, query)
                                 },
                                 entriesFor = { query -> agentState.homeState.navEntries(query) },
-                            )
-                            // era: 角色卡切换面板
-                            CharacterSwitcherSheet(
-                                show = characterSwitcherOpen,
-                                characters = characterLibrary.characters,
-                                selectedCharacterId = agentState.homeState.roleplay?.characterId,
-                                onDismiss = { characterSwitcherOpen = false },
-                                onSelect = { characterId ->
-                                    if (characterId == null) {
-                                        agentState.bindRoleplayToCurrentConversation(null)
-                                    } else {
-                                        characterLibrary.startConversation(characterId) { binding, _ ->
-                                            agentState.bindRoleplayToCurrentConversation(binding)
-                                        }
-                                    }
-                                },
                             )
                             }
                         }

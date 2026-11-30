@@ -1,5 +1,11 @@
 package io.github.mangi.eta.ui.app
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.clip
+import io.github.mangi.eta.ui.model.CharacterSwitchOption
+import io.github.mangi.eta.ui.components.CharacterSwitchBadge
+import io.github.mangi.eta.ui.components.CharacterSwitcherPopup
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -116,8 +122,10 @@ internal fun AgentAppShell(
     isConversationPaneOpen: Boolean,
     onBack: () -> Unit,
     onOpenConversationPane: () -> Unit,
-    // era: 左上角角色卡切换入口
-    onOpenCharacterSwitcher: () -> Unit = {},
+    // era: 左上角角色卡切换（按钮 + 小弹窗）
+    characterSwitchOptions: List<CharacterSwitchOption> = emptyList(),
+    selectedCharacterId: String? = null,
+    onSelectCharacter: (String?) -> Unit = {},
     onDismissConversationPane: () -> Unit,
     onSearchConversations: (String) -> Unit,
     onNewConversation: () -> Unit,
@@ -185,7 +193,9 @@ internal fun AgentAppShell(
                         backdrop = pageBackdrop,
                         onBack = onBack,
                         onOpenConversationPane = onOpenConversationPane,
-                        onOpenCharacterSwitcher = onOpenCharacterSwitcher,
+                        characterSwitchOptions = characterSwitchOptions,
+                        selectedCharacterId = selectedCharacterId,
+                        onSelectCharacter = onSelectCharacter,
                         onNewConversation = onNewConversation,
                         onOpenTerminal = onOpenTerminal,
                         onOpenBrowser = onOpenBrowser,
@@ -296,7 +306,9 @@ private fun AgentTopBar(
     backdrop: Backdrop?,
     onBack: () -> Unit,
     onOpenConversationPane: () -> Unit,
-    onOpenCharacterSwitcher: () -> Unit,
+    characterSwitchOptions: List<CharacterSwitchOption>,
+    selectedCharacterId: String?,
+    onSelectCharacter: (String?) -> Unit,
     onNewConversation: () -> Unit,
     onOpenTerminal: () -> Unit,
     onOpenBrowser: () -> Unit,
@@ -316,9 +328,11 @@ private fun AgentTopBar(
             backdrop = backdrop,
             isCurrentRoute = isCurrentRoute,
             onOpenConversationPane = onOpenConversationPane,
-            onOpenCharacterSwitcher = onOpenCharacterSwitcher,
             characterName = homeCharacter?.characterName,
             characterAvatarPath = homeCharacter?.avatarPath,
+            characterSwitchOptions = characterSwitchOptions,
+            selectedCharacterId = selectedCharacterId,
+            onSelectCharacter = onSelectCharacter,
             onNewConversation = onNewConversation,
             onOpenTerminal = onOpenTerminal,
             onOpenBrowser = onOpenBrowser,
@@ -344,9 +358,11 @@ private fun HomeTopBar(
     backdrop: Backdrop? = null,
     isCurrentRoute: Boolean = true,
     onOpenConversationPane: () -> Unit = {},
-    onOpenCharacterSwitcher: () -> Unit = {},
     characterName: String? = null,
     characterAvatarPath: String? = null,
+    characterSwitchOptions: List<CharacterSwitchOption> = emptyList(),
+    selectedCharacterId: String? = null,
+    onSelectCharacter: (String?) -> Unit = {},
     onNewConversation: () -> Unit = {},
     onOpenTerminal: () -> Unit = {},
     onOpenBrowser: () -> Unit = {},
@@ -365,27 +381,45 @@ private fun HomeTopBar(
             .height(52.dp)
             .padding(horizontal = 12.dp),
     ) {
-        // era: 左上角角色卡切换入口（原来是打开侧栏的汉堡；侧栏改为右滑打开）。
-        IconButton(
-            onClick = onOpenCharacterSwitcher,
-            modifier = Modifier.align(Alignment.CenterStart),
-        ) {
-            if (characterAvatarPath != null) {
-                CharacterAvatar(
-                    name = characterName.orEmpty(),
-                    avatarPath = characterAvatarPath,
-                    size = 28.dp,
-                    shape = CircleShape,
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.Person,
-                    contentDescription = stringResource(R.string.character_switch_action),
-                    modifier = Modifier.size(24.dp),
-                    tint = MiuixTheme.colorScheme.onSurface,
-                )
-            }
+        // era: 左上角角色卡切换（按钮显示头像 / 名字首字；点开按钮下方的小弹窗切换）。
+        var characterPopupOpen by remember { mutableStateOf(false) }
+        var characterButtonBounds by remember { mutableStateOf(Rect.Zero) }
+        val characterDensity = LocalDensity.current
+        val characterAnchorBounds = remember(characterButtonBounds, characterDensity) {
+            val gap = with(characterDensity) { 6.dp.toPx() }
+            Rect(
+                characterButtonBounds.left,
+                characterButtonBounds.bottom + gap,
+                characterButtonBounds.right,
+                characterButtonBounds.bottom + gap,
+            )
         }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .size(40.dp)
+                .clip(CircleShape)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { characterPopupOpen = true }
+                .onGloballyPositioned { characterButtonBounds = it.boundsInWindow() },
+            contentAlignment = Alignment.Center,
+        ) {
+            CharacterSwitchBadge(
+                name = characterName.orEmpty(),
+                avatarPath = characterAvatarPath,
+                size = 28.dp,
+            )
+        }
+        CharacterSwitcherPopup(
+            show = characterPopupOpen,
+            options = characterSwitchOptions,
+            selectedCharacterId = selectedCharacterId,
+            anchorBounds = characterAnchorBounds,
+            onDismiss = { characterPopupOpen = false },
+            onSelect = onSelectCharacter,
+        )
         // era: 三页胶囊绝对居中（聊天 | 工作区），替代原 GlassIconButton(Computer) 工作区入口。
         EraPageTabsCapsule(
             activePage = activePage,
