@@ -49,6 +49,7 @@ import java.util.Locale
 internal fun PromptPresetsScreen(
     onBack: () -> Unit,
     onEditPreset: (String?) -> Unit,
+    onOpenEffective: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -360,6 +361,20 @@ internal fun PromptPresetsScreen(
                             exportLauncher.launch(exportFileName(preset.name))
                         }
                     },
+                )
+            }
+        }
+
+        item(key = "effective_entry") {
+            Card(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 12.dp),
+            ) {
+                ArrowPreference(
+                    title = stringResource(R.string.prompt_effective_entry),
+                    summary = stringResource(R.string.prompt_effective_entry_summary),
+                    onClick = onOpenEffective,
                 )
             }
         }

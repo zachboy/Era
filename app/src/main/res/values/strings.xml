@@ -1703,4 +1703,20 @@
   <string name="prompt_preset_editor_dynamic_tools">Allow other tools</string>
   <string name="prompt_preset_editor_dynamic_tools_hint">Skills, subagents and MCP tools outside the allowlist are still allowed.</string>
   <string name="prompt_preset_editor_chars">%1$d chars</string>
+  <string name="prompt_effective_title">Effective prompt</string>
+  <string name="prompt_effective_entry">View effective prompt</string>
+  <string name="prompt_effective_entry_summary">Inspect system sections and tool size</string>
+  <string name="prompt_effective_model">Model</string>
+  <string name="prompt_effective_chars">%1$d chars</string>
+  <string name="prompt_effective_sections">%1$d sections</string>
+  <string name="prompt_effective_system_title">System sections</string>
+  <string name="prompt_effective_tools_title">Tool directory</string>
+  <string name="prompt_effective_tools_count">%1$d tools</string>
+  <string name="prompt_effective_tools_volume">%1$d chars of descriptions · %2$d chars of schema</string>
+  <string name="prompt_effective_actions">Actions</string>
+  <string name="prompt_effective_copy">Copy all system messages</string>
+  <string name="prompt_effective_copied">Copied</string>
+  <string name="prompt_effective_export">Export JSON…</string>
+  <string name="prompt_effective_exported">Exported</string>
+  <string name="prompt_effective_note">Recomputed from the current configuration; conversation memory and character cards are not included.</string>
 </resources>

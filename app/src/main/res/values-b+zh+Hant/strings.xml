@@ -1580,4 +1580,20 @@
   <string name="prompt_preset_editor_dynamic_tools">允許其它工具</string>
   <string name="prompt_preset_editor_dynamic_tools_hint">白名單之外的技能、Subagent 與 MCP 工具仍然放行。</string>
   <string name="prompt_preset_editor_chars">%1$d 字</string>
+  <string name="prompt_effective_title">目前生效提示詞</string>
+  <string name="prompt_effective_entry">檢視目前生效提示詞</string>
+  <string name="prompt_effective_entry_summary">分段檢視系統提示與工具體積</string>
+  <string name="prompt_effective_model">模型</string>
+  <string name="prompt_effective_chars">%1$d 字</string>
+  <string name="prompt_effective_sections">共 %1$d 段</string>
+  <string name="prompt_effective_system_title">系統分段</string>
+  <string name="prompt_effective_tools_title">工具目錄</string>
+  <string name="prompt_effective_tools_count">工具 %1$d 個</string>
+  <string name="prompt_effective_tools_volume">描述 %1$d 字 · schema %2$d 字元</string>
+  <string name="prompt_effective_actions">操作</string>
+  <string name="prompt_effective_copy">複製全部 system 訊息</string>
+  <string name="prompt_effective_copied">已複製</string>
+  <string name="prompt_effective_export">匯出 JSON…</string>
+  <string name="prompt_effective_exported">已匯出</string>
+  <string name="prompt_effective_note">依目前設定重新計算，不含目前對話的記憶與角色卡內容。</string>
 </resources>

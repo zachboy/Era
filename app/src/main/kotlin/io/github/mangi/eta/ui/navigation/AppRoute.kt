@@ -105,6 +105,9 @@ sealed interface AppRoute : NavKey {
     data class PromptPresetEditor(val name: String? = null) : AppRoute
 
     @Serializable
+    data object PromptEffective : AppRoute
+
+    @Serializable
     data object Memory : AppRoute
 
     @Serializable

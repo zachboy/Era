@@ -802,6 +802,7 @@ fun AgentAppRoot(
                         io.github.mangi.eta.ui.screens.prompt.PromptPresetsScreen(
                             onBack = ::popRoute,
                             onEditPreset = { presetName -> pushRoute(AppRoute.PromptPresetEditor(presetName)) },
+                            onOpenEffective = { pushRoute(AppRoute.PromptEffective) },
                         )
                     }
                     entry<AppRoute.PromptPresetEditor>(swipeDismiss = activeSwipeDismiss) { route ->
@@ -809,6 +810,9 @@ fun AgentAppRoot(
                             presetName = route.name,
                             onBack = ::popRoute,
                         )
+                    }
+                    entry<AppRoute.PromptEffective>(swipeDismiss = activeSwipeDismiss) {
+                        io.github.mangi.eta.ui.screens.prompt.PromptEffectiveScreen(onBack = ::popRoute)
                     }
                     entry<AppRoute.Settings>(swipeDismiss = activeSwipeDismiss) {
                         SettingsScreen(
