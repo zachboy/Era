@@ -184,6 +184,17 @@ internal object AgentPromptBuilder {
             )
         }
         roleplayContext?.personaMessage()?.let(messages::put)
+        if (config.presetAllowedTools != null &&
+            config.presetAllowedTools.isEmpty() &&
+            !config.presetIncludeDynamicTools
+        ) {
+            messages.put(
+                systemMessage(
+                    "本次对话没有任何可用工具：不要输出任何工具调用标记（例如 <||DSML||、<tool_call:、<arg_key:），" +
+                        "也不要假装已经执行了操作；需要执行时直接说明你做不到，并给出用户自己操作的步骤。",
+                ),
+            )
+        }
         if (config.presetInstruction.isNotBlank()) {
             messages.put(
                 systemMessage(

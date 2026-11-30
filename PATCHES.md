@@ -248,3 +248,5 @@
   （技能 / Subagent / MCP），导入导出 JSON 增加 `include_dynamic_tools`。
 
 - era.40 修复预设未跨进程生效：`AgentRuntimeWire` 的 RunRequest Bundle 补写/读 `preset_instruction` / `preset_allowed_tools` / `preset_include_dynamic_tools`。此前 era.35~39 的工具白名单与追加指令在运行进程里均为空。
+
+- era.41 新增 AgentToolCallMarkupCleaner：工具集为空时拦截模型写出的伪工具调用标记（DSML / tool_calls / tool_call / arg_key 等），并替换为一句说明；同时在无工具时向系统提示追加强约束。

@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.agent.model.AgentToolCallMarkupCleaner
+
 import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.runtime.ipc.AgentEvent
 import io.github.mangi.eta.agent.runtime.AgentRunController
@@ -283,7 +285,7 @@ internal object AgentModelClient {
             )
         }
         return ModelResponse.Text(
-            content = result.content,
+            content = AgentToolCallMarkupCleaner.clean(result.content),
             contextSnapshot = if (rewriteReply) null else loop.contextSnapshot(),
             reasoningContent = result.reasoningContent,
             transcript = AgentConversationCodec.transcript(
