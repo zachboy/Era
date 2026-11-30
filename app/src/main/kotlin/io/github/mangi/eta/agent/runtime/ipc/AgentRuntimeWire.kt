@@ -141,6 +141,11 @@ internal object AgentRuntimeWire {
     private const val KEY_SUBAGENT_TOOLS = "subagent_tools"
     private const val KEY_THINKING_ENABLED = "thinking_enabled"
     private const val KEY_REASONING_EFFORT = "reasoning_effort"
+    // era: 提示词预设（追加指令 + 工具白名单，必须随 RunRequest 跨进程传递）
+    private const val KEY_PRESET_INSTRUCTION = "preset_instruction"
+    private const val KEY_PRESET_ALLOWED_TOOLS = "preset_allowed_tools"
+    private const val KEY_PRESET_INCLUDE_DYNAMIC_TOOLS = "preset_include_dynamic_tools"
+    private const val PRESET_TOOL_SEPARATOR = "\u0001"
     private const val KEY_REASONING_CAPABILITIES_JSON = "reasoning_capabilities_json"
     private const val KEY_EXTRA_BODY_JSON = "extra_body_json"
     private const val KEY_CUSTOM_HEADERS_JSON = "custom_headers_json"
@@ -369,6 +374,16 @@ internal object AgentRuntimeWire {
         putBoolean(KEY_SUBAGENT_TOOLS, request.config.subagentTools)
         putBoolean(KEY_THINKING_ENABLED, request.config.effectiveReasoningEffort.enablesReasoning)
         putString(KEY_REASONING_EFFORT, request.config.effectiveReasoningEffort.wireValue)
+        if (request.config.presetInstruction.isNotBlank()) {
+            putString(KEY_PRESET_INSTRUCTION, request.config.presetInstruction)
+        }
+        request.config.presetAllowedTools?.let { allowed ->
+            putString(KEY_PRESET_ALLOWED_TOOLS, allowed.joinToString(PRESET_TOOL_SEPARATOR))
+        }
+        putBoolean(
+            KEY_PRESET_INCLUDE_DYNAMIC_TOOLS,
+            request.config.presetIncludeDynamicTools,
+        )
         request.config.reasoningCapabilities?.let {
             putString(KEY_REASONING_CAPABILITIES_JSON, json.encodeToString(it))
         }
@@ -535,6 +550,11 @@ internal object AgentRuntimeWire {
                 } else {
                     ReasoningEffort.fromLegacy(bundle.getBoolean(KEY_THINKING_ENABLED))
                 },
+                presetInstruction = bundle.getString(KEY_PRESET_INSTRUCTION).orEmpty(),
+                presetAllowedTools = bundle.getString(KEY_PRESET_ALLOWED_TOOLS)
+                    ?.split(PRESET_TOOL_SEPARATOR)
+                    ?.filter { it.isNotBlank() },
+                presetIncludeDynamicTools = bundle.getBoolean(KEY_PRESET_INCLUDE_DYNAMIC_TOOLS, false),
                 reasoningCapabilities = decodeReasoningCapabilities(
                     bundle.getString(KEY_REASONING_CAPABILITIES_JSON)
                 ),

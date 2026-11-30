@@ -246,3 +246,5 @@
   `ActivePromptPreset.includeDynamicTools` / `ModelConfig.presetIncludeDynamicTools`；
   请求侧与执行侧统一走 `PromptPresetToolPolicy`，新增 `AgentBuiltinToolNames` 区分内置与动态工具
   （技能 / Subagent / MCP），导入导出 JSON 增加 `include_dynamic_tools`。
+
+- era.40 修复预设未跨进程生效：`AgentRuntimeWire` 的 RunRequest Bundle 补写/读 `preset_instruction` / `preset_allowed_tools` / `preset_include_dynamic_tools`。此前 era.35~39 的工具白名单与追加指令在运行进程里均为空。
