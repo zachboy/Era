@@ -184,6 +184,14 @@ internal object AgentPromptBuilder {
             )
         }
         roleplayContext?.personaMessage()?.let(messages::put)
+        if (config.presetInstruction.isNotBlank()) {
+            messages.put(
+                systemMessage(
+                    "<preset_instructions>\n" + config.presetInstruction.trim() + "\n</preset_instructions>\n" +
+                        "以上是当前预设追加的指令，与前面的规则同级执行；与用户本次消息冲突时以用户消息为准。",
+                ),
+            )
+        }
         buildMemorySystemMessage(memoryContext, writable = roleplayContext == null)?.let(messages::put)
         buildSkillSystemMessage(skillContext)?.let(messages::put)
         if (extraSystemContext.isNotBlank()) {

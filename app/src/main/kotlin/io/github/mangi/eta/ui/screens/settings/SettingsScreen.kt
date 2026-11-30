@@ -535,6 +535,13 @@ private fun SettingsPageContent(
                     startAction = { SettingsIcon(Icons.AutoMirrored.Rounded.MenuBook) },
                     onClick = { onNavigate(AppRoute.Memory) },
                 )
+                // era: 提示词预设入口
+                ArrowPreference(
+                    title = stringResource(R.string.prompt_preset_entry),
+                    summary = stringResource(R.string.prompt_preset_entry_summary),
+                    startAction = { SettingsIcon(Icons.Rounded.Psychology) },
+                    onClick = { onNavigate(AppRoute.PromptPresets) },
+                )
                 // era: Token 统计入口
                 ArrowPreference(
                     title = stringResource(R.string.ui_stats_title),

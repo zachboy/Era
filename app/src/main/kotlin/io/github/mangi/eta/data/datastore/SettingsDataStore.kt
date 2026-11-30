@@ -23,6 +23,8 @@ import io.github.mangi.eta.data.model.WebToolsSettings
 import kotlinx.serialization.json.Json
 import io.github.mangi.eta.data.model.Settings
 import java.io.IOException
+import io.github.mangi.eta.data.model.ActivePromptPreset
+import io.github.mangi.eta.data.model.PromptPreset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -34,6 +36,9 @@ internal object SettingsDataStore {
     private val IMAGE_GEN_SETTINGS = stringPreferencesKey("image_gen_settings_v1")
     private val SUBAGENT_SETTINGS = stringPreferencesKey("subagent_settings_v1")
     private val CONVERSATION_TITLE_SETTINGS = stringPreferencesKey("conversation_title_settings_v1")
+    // era: 提示词预设（自定义列表 + 当前生效快照）
+    private val PROMPT_PRESETS = stringPreferencesKey("prompt_presets_v1")
+    private val PROMPT_PRESET_ACTIVE = stringPreferencesKey("prompt_preset_active_v1")
     private val ASSISTANT_OVERLAY_SETTINGS = stringPreferencesKey("assistant_overlay_settings_v1")
     private val speechJson = Json {
         ignoreUnknownKeys = true
@@ -134,6 +139,47 @@ internal object SettingsDataStore {
     suspend fun setConversationTitleSettings(settings: ConversationTitleSettings) {
         ensureInitialized()
         dataStore.edit { it[CONVERSATION_TITLE_SETTINGS] = speechJson.encodeToString(settings) }
+    }
+
+    // era: 提示词预设
+    fun promptPresetsFlow(): Flow<List<PromptPreset>> {
+        ensureInitialized()
+        return dataStore.data
+            .catch { cause ->
+                if (cause is IOException) emit(emptyPreferences()) else throw cause
+            }
+            .map { prefs ->
+                prefs[PROMPT_PRESETS]?.let { raw ->
+                    runCatching { speechJson.decodeFromString<List<PromptPreset>>(raw) }.getOrNull()
+                } ?: emptyList()
+            }
+    }
+
+    suspend fun promptPresets(): List<PromptPreset> = promptPresetsFlow().first()
+
+    suspend fun setPromptPresets(presets: List<PromptPreset>) {
+        ensureInitialized()
+        dataStore.edit { it[PROMPT_PRESETS] = speechJson.encodeToString(presets) }
+    }
+
+    fun activePromptPresetFlow(): Flow<ActivePromptPreset> {
+        ensureInitialized()
+        return dataStore.data
+            .catch { cause ->
+                if (cause is IOException) emit(emptyPreferences()) else throw cause
+            }
+            .map { prefs ->
+                prefs[PROMPT_PRESET_ACTIVE]?.let { raw ->
+                    runCatching { speechJson.decodeFromString<ActivePromptPreset>(raw) }.getOrNull()
+                } ?: ActivePromptPreset()
+            }
+    }
+
+    suspend fun activePromptPreset(): ActivePromptPreset = activePromptPresetFlow().first()
+
+    suspend fun setActivePromptPreset(active: ActivePromptPreset) {
+        ensureInitialized()
+        dataStore.edit { it[PROMPT_PRESET_ACTIVE] = speechJson.encodeToString(active) }
     }
 
     fun assistantOverlaySettingsFlow(): Flow<AssistantOverlaySettings> {

@@ -97,6 +97,13 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object UsageStats : AppRoute
 
+    // era: 提示词预设
+    @Serializable
+    data object PromptPresets : AppRoute
+
+    @Serializable
+    data class PromptPresetEditor(val name: String? = null) : AppRoute
+
     @Serializable
     data object Memory : AppRoute
 

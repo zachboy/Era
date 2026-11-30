@@ -797,6 +797,19 @@ fun AgentAppRoot(
                     entry<AppRoute.UsageStats>(swipeDismiss = activeSwipeDismiss) {
                         UsageStatsScreen(onBack = ::popRoute)
                     }
+                    // era: 提示词预设
+                    entry<AppRoute.PromptPresets>(swipeDismiss = activeSwipeDismiss) {
+                        io.github.mangi.eta.ui.screens.prompt.PromptPresetsScreen(
+                            onBack = ::popRoute,
+                            onEditPreset = { presetName -> pushRoute(AppRoute.PromptPresetEditor(presetName)) },
+                        )
+                    }
+                    entry<AppRoute.PromptPresetEditor>(swipeDismiss = activeSwipeDismiss) { route ->
+                        io.github.mangi.eta.ui.screens.prompt.PromptPresetEditorScreen(
+                            presetName = route.name,
+                            onBack = ::popRoute,
+                        )
+                    }
                     entry<AppRoute.Settings>(swipeDismiss = activeSwipeDismiss) {
                         SettingsScreen(
                             context = context,

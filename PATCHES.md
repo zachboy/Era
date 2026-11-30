@@ -224,3 +224,14 @@
 - 朗读入口：助手消息操作行新增 `SpeechReadAloudButton`（已有组件，未启用语音时自行隐藏）；播放中显示停止。
 - 三语文案：speech_tts_system、speech_system_voice_note。
 - 未做（后续可选）：系统语音下的语速/音调滑块（当前固定 1.0）。
+
+## era.35 提示词预设
+
+- 新增 `data/model/PromptPreset.kt`、`data/repository/PromptPresetStore.kt`（DataStore 存自定义列表 + 当前生效快照，导入导出 zip/JSON，上限 256 KB）。
+- 新增 `assets/prompt_presets/{coding,phone,pure_chat}.json`；「系统默认」由代码构造。
+- `AgentModelClient.ModelConfig` 增加 `presetInstruction` / `presetAllowedTools`；`toolsFor()` 在 additionalTools 之后按白名单过滤。
+- `AgentPromptBuilder` 在角色人格之后、记忆之前插入 `<preset_instructions>` 段（角色会话同样生效）。
+- `AgentRuntimeRunExecutor` 的 `runToolExecutor` 入口补 `TOOL_NOT_IN_PRESET` 兜底。
+- `AgentAppState` 每次 run 读取生效快照写入 config。
+- 新增 `ui/screens/prompt/{PromptPresetsScreen,PromptPresetEditorScreen}.kt` + 路由 `PromptPresets` / `PromptPresetEditor` + 设置入口。
+- 三语文案 45 条（values / zh-Hans / zh-Hant）。

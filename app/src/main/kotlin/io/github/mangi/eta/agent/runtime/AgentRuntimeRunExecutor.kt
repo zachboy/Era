@@ -377,6 +377,15 @@ internal class AgentRuntimeRunExecutor(
                     null
                 }
             val runToolExecutor = AgentModelClient.ToolExecutor { call ->
+                if (request.config.presetAllowedTools?.let { call.name !in it } == true) {
+                    return@ToolExecutor AgentModelClient.ToolResult(
+                        JSONObject()
+                            .put("ok", false)
+                            .put("code", "TOOL_NOT_IN_PRESET")
+                            .put("message", "工具 ${call.name} 不在当前预设的工具范围内，本次未执行")
+                            .toString(),
+                    )
+                }
                 if (call.name in ImageGenToolCatalog.names) {
                     if (!Prefs.isToolEnabled(call.name)) {
                         AgentModelClient.ToolResult(

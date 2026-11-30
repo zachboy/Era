@@ -48,6 +48,7 @@ import io.github.mangi.eta.data.model.enabledModel
 import io.github.mangi.eta.data.repository.backup.EtaBackupRepository
 import io.github.mangi.eta.data.repository.backup.EtaBackupSummary
 import io.github.mangi.eta.data.repository.ProviderRepository
+import io.github.mangi.eta.data.repository.PromptPresetStore
 import io.github.mangi.eta.data.repository.RuntimeConfigRepository
 import io.github.mangi.eta.ui.IncomingShareRequest
 import io.github.mangi.eta.ui.model.AgentChatHomeUiState
@@ -2444,6 +2445,7 @@ internal class AgentAppState(
                     return@launch
                 }
             }
+            val activePromptPreset = PromptPresetStore.active()
             val config = RuntimeConfigRepository.runtimeConfigFor(runModelId)?.copy(
                 terminalTools = agentBooleanForUi(Prefs.Keys.AGENT_TERMINAL_TOOLS),
                 browserTools = agentBooleanForUi(Prefs.Keys.AGENT_BROWSER_TOOLS),
@@ -2455,6 +2457,8 @@ internal class AgentAppState(
                 subagentTools = agentBooleanForUi(Prefs.Keys.AGENT_SUBAGENT_ENABLED),
                 thinkingEnabled = runReasoningEffort.enablesReasoning,
                 reasoningEffort = runReasoningEffort,
+                presetInstruction = activePromptPreset.instruction,
+                presetAllowedTools = activePromptPreset.allowedTools,
             )
             if (config == null) {
                 withContext(Dispatchers.Main) {

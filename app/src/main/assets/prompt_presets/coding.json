@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "编码 · 文件与终端",
+  "description": "只开文件、终端与联网工具，屏蔽设备开关与界面操作",
+  "instruction": "这是编码场景：优先用文件与终端工具直接修改代码，先读后改，改动尽量小且聚焦。不要用 GUI 工具模拟点击，也不要去切换手机开关；需要在手机上确认结果时先问。",
+  "allowed_tools": [
+    "read_file",
+    "write_file",
+    "edit_file",
+    "stat_file",
+    "glob_files",
+    "grep_files",
+    "list_directory",
+    "terminal",
+    "terminal_job",
+    "terminal_daemon",
+    "get_logcat",
+    "web_search",
+    "fetch_url",
+    "browser_use",
+    "search_files",
+    "read_image",
+    "get_current_context"
+  ]
+}
