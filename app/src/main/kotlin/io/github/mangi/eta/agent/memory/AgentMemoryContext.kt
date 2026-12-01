@@ -1,9 +1,11 @@
 package io.github.mangi.eta.agent.memory
 
+import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.data.repository.AgentMemorySnapshot
 
 internal data class AgentMemoryContext(
     val enabled: Boolean,
+    val mode: String,
     val revision: String,
     val byteSize: Int,
     val coreContent: String,
@@ -14,6 +16,7 @@ internal data class AgentMemoryContext(
     companion object {
         val DISABLED = AgentMemoryContext(
             enabled = false,
+            mode = "off",
             revision = "",
             byteSize = 0,
             coreContent = "",
@@ -38,22 +41,54 @@ internal object AgentMemoryContextBuilder {
     fun build(
         snapshot: AgentMemorySnapshot,
         contextWindow: Int?,
+        mode: String = Prefs.memoryInjectMode(),
     ): AgentMemoryContext {
         val coreBudget = coreBudgetChars(contextWindow)
-        val core = extractCore(snapshot.content)
-        val headings = snapshot.content.lineSequence()
-            .filter { line -> HEADING.matches(line.trimEnd()) }
-            .joinToString("\n")
-            .take(MAX_HEADING_INDEX_CHARS)
+        val core = if (mode == MODE_CORE) extractCore(snapshot.content) else ""
+        val index = buildIndex(snapshot.content)
         return AgentMemoryContext(
             enabled = true,
+            mode = mode,
             revision = snapshot.revision,
             byteSize = snapshot.byteSize,
             coreContent = core.take(coreBudget),
             coreTruncated = core.length > coreBudget,
-            headingIndex = headings,
+            headingIndex = index,
             coreBudgetChars = coreBudget,
         )
+    }
+
+    /** era: 记忆索引——标题 + 行号区间 + 首行摘要，让模型知道去哪取，而不是整本读取。 */
+    private fun buildIndex(content: String): String {
+        if (content.isBlank()) return ""
+        val lines = content.split('\n')
+        val builder = StringBuilder()
+        var index = 0
+        while (index < lines.size && builder.length < MAX_INDEX_CHARS) {
+            val heading = lines[index].trim()
+            if (!HEADING.matches(heading)) {
+                index++
+                continue
+            }
+            var next = index + 1
+            while (next < lines.size && !HEADING.matches(lines[next].trim())) next++
+            val summary = lines.subList(index + 1, next)
+                .firstOrNull { it.isNotBlank() }
+                ?.trim()
+                ?.trimStart('-', '·', ' ')
+                ?.take(44)
+                .orEmpty()
+            val startLine = index + 1
+            val entry = if (summary.isBlank()) {
+                "- $heading（L$startLine-L$next）"
+            } else {
+                "- $heading（L$startLine-L$next）：$summary"
+            }
+            if (builder.isNotEmpty()) builder.append('\n')
+            builder.append(entry.take(MAX_INDEX_CHARS - builder.length))
+            index = next
+        }
+        return builder.toString().take(MAX_INDEX_CHARS)
     }
 
     fun coreBudgetChars(contextWindow: Int?): Int {
@@ -81,6 +116,10 @@ internal object AgentMemoryContextBuilder {
     private const val MIN_CORE_CHARS = 4_000
     private const val MAX_CORE_CHARS = 32_000
     private const val MAX_HEADING_INDEX_CHARS = 4_000
+    private const val MAX_INDEX_CHARS = 3_000
+    const val MODE_OFF = "off"
+    const val MODE_INDEX = "index"
+    const val MODE_CORE = "core"
     private const val EMPTY_SHA256 =
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

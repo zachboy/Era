@@ -51,6 +51,7 @@ internal object Prefs {
         const val AGENT_KEEP_SCREEN_ON_ENABLED = "agent_keep_screen_on_enabled"
         const val AGENT_RUNTIME_CONFIG_JSON = "agent_runtime_config_json"
         const val AGENT_DISABLED_TOOLS_JSON = "agent_disabled_tools_json"
+        const val AGENT_MEMORY_INJECT_MODE = "agent_memory_inject_mode"
 
         /** 全部布尔开关及其默认值。 */
         val BOOLEAN_DEFAULTS: Map<String, Boolean> = mapOf(
@@ -192,6 +193,14 @@ internal object Prefs {
 
     /** Eta 设置页与 Runtime 使用的本地 Agent 配置，不依赖 LSPosed。 */
     fun localAgentPreferences(): SharedPreferences? = localAgent
+
+    /** era: 记忆自动注入档位：off / index / core，默认仅索引。 */
+    fun memoryInjectMode(): String =
+        localAgentPreferences()?.getString(Keys.AGENT_MEMORY_INJECT_MODE, null) ?: "index"
+
+    fun setMemoryInjectMode(value: String) {
+        localAgentPreferences()?.edit()?.putString(Keys.AGENT_MEMORY_INJECT_MODE, value)?.apply()
+    }
 
     /**
      * 首次升级优先把已有 RemotePreferences 值迁入本地；之后本地值是事实源，并在框架

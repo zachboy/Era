@@ -415,6 +415,7 @@ internal class AgentLocalTools(
 
     private fun memoryGet(args: JSONObject): String = try {
         val result = AgentMemoryRepository.read(
+            heading = args.optString("heading").takeIf(String::isNotBlank),
             query = args.optString("query").takeIf(String::isNotBlank),
             startLine = args.optInt("start_line", 1),
             maxChars = args.optInt("max_chars", 12_000),

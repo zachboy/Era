@@ -11,7 +11,7 @@ internal object AgentMemoryToolCatalog {
             .put(
                 AgentToolSchema.function(
                     name = "memory_get",
-                    description = "Read persistent cross-conversation memory from MEMORY.md. Core memory and the heading index are already provided at run start, so call this only to inspect details, answer what is remembered, or refresh after a conflict. Use query for just-in-time retrieval instead of reading the whole file.",
+                    description = "Read persistent cross-conversation memory from MEMORY.md. Only an index (title + line range + summary) is injected, so prefer heading to fetch exactly one section, or query to search; do not read the whole file. Memory is not auto-loaded when injection is off.",
                     parameters = JSONObject()
                         .put("type", "object")
                         .put(
@@ -23,6 +23,13 @@ internal object AgentMemoryToolCatalog {
                                         .put("type", "string")
                                         .put("maxLength", 500)
                                         .put("description", "Optional case-insensitive text to search for in the full memory file."),
+                                )
+                                .put(
+                                    "heading",
+                                    JSONObject()
+                                        .put("type", "string")
+                                        .put("maxLength", 120)
+                                        .put("description", "Optional section title (without leading #) to return exactly that section."),
                                 )
                                 .put(
                                     "start_line",
@@ -47,7 +54,7 @@ internal object AgentMemoryToolCatalog {
             .put(
                 AgentToolSchema.function(
                     name = "memory_write",
-                    description = "Atomically update persistent MEMORY.md. Store only durable cross-conversation facts, preferences, relationships, and ongoing project context; never store secrets, credentials, verification codes, or transient requests. Keep '# 核心记忆' concise, correct stale facts, and prefer replacing an existing section over blindly appending duplicates. Use the revision from the most recent memory_write or memory_get result, or the session memory snapshot if neither has run.",
+                    description = "Atomically update persistent MEMORY.md. Only call this when the user explicitly asks to remember something or corrects a long-term preference; never record version numbers, transient decisions or single-task process. Store only durable cross-conversation facts, preferences, relationships, and ongoing project context; never store secrets, credentials, verification codes, or transient requests. Check whether a similar section already exists and replace it instead of appending. Use the revision from the most recent memory_write or memory_get result, or the session memory snapshot if neither has run.",
                     parameters = JSONObject()
                         .put("type", "object")
                         .put(

@@ -262,3 +262,5 @@
 - era.46 自检 P3 收尾：execution_service\/root_capabilities 三语与设备工具提示里的 Eta 改 Era；删除死代码 ConversationPaneIcons（BrandEta）；预设当前配置卡改为无箭头 BasicComponent。
 
 - era.47 用量弹窗改用 GlassDropdownPopup（照模型按钮的玻璃弹窗做法）：手算 anchorBounds 取圆环上沿再抬高 12dp，固定 maxHeight 640dp，内容不再被截断、「压缩上下文」无需滚动。
+
+- era.48 记忆注入瘦身：新增注入档位（off/index/core，默认 index），系统提示只给「标题+行号+摘要」索引（3000 字符上限）；memory_get 支持 heading 按章节取；写入策略收紧为仅在用户明确要求时写、禁止过程记录。

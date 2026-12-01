@@ -70,17 +70,57 @@ internal class AgentMemoryStore(
     }
 
     fun read(
+        heading: String? = null,
         query: String? = null,
         startLine: Int = DEFAULT_START_LINE,
         maxChars: Int = DEFAULT_READ_CHARS,
     ): AgentMemoryReadResult = synchronized(lock) {
         val snapshot = snapshotLocked()
         val boundedChars = maxChars.coerceIn(MIN_READ_CHARS, MAX_READ_CHARS)
-        if (query.isNullOrBlank()) {
-            page(snapshot, startLine, boundedChars)
-        } else {
-            search(snapshot, query.trim(), boundedChars)
+        when {
+            !heading.isNullOrBlank() -> sectionByHeading(snapshot, heading.trim(), boundedChars)
+            query.isNullOrBlank() -> page(snapshot, startLine, boundedChars)
+            else -> search(snapshot, query.trim(), boundedChars)
         }
+    }
+
+    /** era: 按标题取一整段（从标题行到下一个标题之前），不读全文。 */
+    private fun sectionByHeading(
+        snapshot: AgentMemorySnapshot,
+        heading: String,
+        maxChars: Int,
+    ): AgentMemoryReadResult {
+        val lines = snapshot.content.memoryLines()
+        if (lines.isEmpty()) {
+            return AgentMemoryReadResult(snapshot, "", null, null, false, 0)
+        }
+        val normalized = heading.trimStart('#', ' ').trim().lowercase()
+        val start = lines.indexOfFirst { line ->
+            line.trim().trimStart('#', ' ').trim().lowercase() == normalized
+        }
+        if (start < 0) {
+            return AgentMemoryReadResult(snapshot, "", null, null, false, 0)
+        }
+        var end = start + 1
+        while (end < lines.size && !lines[end].trim().startsWith("#")) end++
+        val output = StringBuilder()
+        var index = start
+        while (index < end) {
+            val rendered = "${index + 1}: ${lines[index]}"
+            if (output.isNotEmpty() && output.length + 1 + rendered.length > maxChars) break
+            if (output.isNotEmpty()) output.append('\n')
+            output.append(rendered.take(maxChars - output.length))
+            index++
+            if (output.length >= maxChars) break
+        }
+        return AgentMemoryReadResult(
+            snapshot = snapshot,
+            content = output.toString(),
+            startLine = start + 1,
+            endLine = index,
+            hasMore = index < end,
+            matchedLines = index - start,
+        )
     }
 
     fun mutate(mutation: AgentMemoryMutation): AgentMemoryWriteResult = synchronized(lock) {
@@ -341,12 +381,13 @@ internal object AgentMemoryRepository {
     }
 
     fun read(
+        heading: String? = null,
         query: String? = null,
         startLine: Int = 1,
         maxChars: Int = AgentMemoryStore.DEFAULT_READ_CHARS,
     ): AgentMemoryReadResult {
         ensureInitialized()
-        return store.read(query, startLine, maxChars)
+        return store.read(heading, query, startLine, maxChars)
     }
 
     fun mutate(mutation: AgentMemoryMutation): AgentMemoryWriteResult {
