@@ -15,7 +15,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.geometry.Rect
+import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -220,6 +227,9 @@ internal fun TurnStatsPill(
  * 输入框右下角上下文圆环弹出的统计卡片：
  * 整合当前上下文窗口占用、会话累计 Token 明细（含缓存命中率）以及整场会话性能统计。
  */
+/** era: 用量弹窗固定最大高度（内容约 620dp，一次显示完，不靠滚动看压缩按钮）。 */
+private val ContextStatsPopupMaxHeight = 640.dp
+
 @Composable
 internal fun ContextUsageStatsPopoverPopup(
     usage: AgentContextUsageUi,
@@ -230,7 +240,7 @@ internal fun ContextUsageStatsPopoverPopup(
     onDismissRequest: () -> Unit,
     show: Boolean = true,
     anchor: GlassPopupAnchor? = null,
-    anchorContent: (@Composable () -> Unit)? = null,
+    anchorBounds: Rect? = null,
 ) {
     val stats = usage.sessionStats
     val cacheHit = if (stats.promptTokens > 0 && stats.cachedTokens > 0) {
@@ -419,19 +429,30 @@ internal fun ContextUsageStatsPopoverPopup(
         }
     }
     val overlayBackdrop = currentGlassOverlayBackdrop()
-    if (anchor != null && anchorContent != null && overlayBackdrop != null) {
+    if (anchor != null && anchorBounds != null && overlayBackdrop != null) {
         TopLayer {
-            GlassTransformPopup(
+            GlassDropdownPopup(
                 show = show,
                 onDismissRequest = onDismissRequest,
+                anchorBounds = anchorBounds,
                 anchor = anchor,
                 backdrop = overlayBackdrop,
-                sizing = GlassPopupSizing(minWidth = 256.dp, maxWidth = 328.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-                anchorContent = anchorContent,
-                content = body,
-            )
+                sizing = GlassPopupSizing(
+                    minWidth = 256.dp,
+                    maxWidth = 328.dp,
+                    maxHeight = ContextStatsPopupMaxHeight,
+                ),
+                visuals = GlassPopupDefaults.visuals(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(min = 256.dp, max = 328.dp)
+                        .heightIn(max = ContextStatsPopupMaxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    content = body,
+                )
+            }
         }
     } else if (show) {
         ChatStatsPopoverPopup(onDismissRequest = onDismissRequest, content = body)

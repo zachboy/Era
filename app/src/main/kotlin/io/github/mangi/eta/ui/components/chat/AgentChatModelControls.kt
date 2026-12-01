@@ -17,9 +17,12 @@ import io.github.mangi.eta.ui.model.formatContextUsage
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
-import top.yukonga.miuix.kmp.glass.glassPopupAnchor
-import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorRow
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import io.github.mangi.eta.ui.components.StatusError
 import io.github.mangi.eta.ui.components.StatusWarning
@@ -62,6 +65,14 @@ internal fun AgentContextUsageButton(
     )
     var showPopover by remember { mutableStateOf(false) }
     val popupAnchor = rememberGlassPopupAnchor()
+    var buttonBounds by remember { mutableStateOf(Rect.Zero) }
+    val density = LocalDensity.current
+    // era: 照模型按钮的做法——锚点取按钮上沿再抬高 12dp，弹窗随之上移。
+    val popupAnchorBounds = remember(buttonBounds, density) {
+        val gap = with(density) { 12.dp.toPx() }
+        val lineY = buttonBounds.top - gap
+        Rect(buttonBounds.left, lineY, buttonBounds.right, lineY)
+    }
     val indicatorContent: @Composable () -> Unit = {
         CircularProgressIndicator(
             progress = progress ?: 0f,
@@ -83,11 +94,11 @@ internal fun AgentContextUsageButton(
             onClick = { showPopover = !showPopover },
             minWidth = 34.dp,
             minHeight = 34.dp,
-            modifier = Modifier.glassPopupAnchor(anchor = popupAnchor, cornerRadius = 17.dp),
+            modifier = Modifier
+                .glassPopupAnchorRow(popupAnchor)
+                .onGloballyPositioned { buttonBounds = it.boundsInWindow() },
         ) {
-            Box(modifier = Modifier.glassPopupAnchorContent(popupAnchor)) {
-                indicatorContent()
-            }
+            indicatorContent()
         }
         ContextUsageStatsPopoverPopup(
             usage = usage,
@@ -98,7 +109,7 @@ internal fun AgentContextUsageButton(
             onDismissRequest = { showPopover = false },
             show = showPopover,
             anchor = popupAnchor,
-            anchorContent = indicatorContent,
+            anchorBounds = popupAnchorBounds,
         )
     }
 }

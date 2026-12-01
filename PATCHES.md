@@ -260,3 +260,5 @@
 - era.45 自检 P2（侧栏交互）：残留分类的会话按未归类显示；分类内会话菜单新增「移出分类」；批量删除加二次确认。分支继承分类与用户消息分叉因数据源限制暂未做。
 
 - era.46 自检 P3 收尾：execution_service\/root_capabilities 三语与设备工具提示里的 Eta 改 Era；删除死代码 ConversationPaneIcons（BrandEta）；预设当前配置卡改为无箭头 BasicComponent。
+
+- era.47 用量弹窗改用 GlassDropdownPopup（照模型按钮的玻璃弹窗做法）：手算 anchorBounds 取圆环上沿再抬高 12dp，固定 maxHeight 640dp，内容不再被截断、「压缩上下文」无需滚动。
