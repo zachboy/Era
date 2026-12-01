@@ -87,6 +87,16 @@ internal fun PromptPresetEditorScreen(
                 cleanName
             }
             scope.launch {
+                val nameTaken = (PromptPresetStore.custom() + PromptPresetStore.builtins(context))
+                    .any { it.name == finalName && it.name != presetName }
+                if (nameTaken) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.prompt_preset_name_exists),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    return@launch
+                }
                 if (!presetName.isNullOrBlank() && presetName != finalName) {
                     PromptPresetStore.remove(presetName)
                 }

@@ -1715,4 +1715,7 @@
   <string name="memory_entry_delete">删除此条</string>
   <string name="memory_entry_deleted">已删除该条目</string>
   <string name="memory_entry_conflict">记忆已被其他位置改动，请刷新后重试。</string>
+  <string name="memory_entry_keep_draft">条目已保存；整篇编辑里未保存的内容已保留。</string>
+  <string name="prompt_preset_name_exists">已存在同名预设</string>
+  <string name="prompt_preset_imported_replaced">已覆盖同名预设并套用「%1$s」</string>
 </resources>

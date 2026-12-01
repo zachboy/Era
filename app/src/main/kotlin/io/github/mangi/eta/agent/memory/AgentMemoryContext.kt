@@ -115,10 +115,8 @@ internal object AgentMemoryContextBuilder {
     private const val CONTEXT_WINDOW_DIVISOR = 16
     private const val MIN_CORE_CHARS = 4_000
     private const val MAX_CORE_CHARS = 32_000
-    private const val MAX_HEADING_INDEX_CHARS = 4_000
     private const val MAX_INDEX_CHARS = 3_000
     const val MODE_OFF = "off"
-    const val MODE_INDEX = "index"
     const val MODE_CORE = "core"
     private const val EMPTY_SHA256 =
         "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"

@@ -1735,4 +1735,7 @@
   <string name="memory_entry_delete">Delete entry</string>
   <string name="memory_entry_deleted">Entry deleted</string>
   <string name="memory_entry_conflict">Memory changed elsewhere; refresh and try again.</string>
+  <string name="memory_entry_keep_draft">Entry saved, but your unsaved whole-file edits were kept.</string>
+  <string name="prompt_preset_name_exists">A preset with this name already exists.</string>
+  <string name="prompt_preset_imported_replaced">Replaced the existing preset and applied “%1$s”</string>
 </resources>

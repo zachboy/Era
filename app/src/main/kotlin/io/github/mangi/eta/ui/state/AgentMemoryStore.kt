@@ -116,7 +116,13 @@ internal class AgentMemoryStore(
         if (memoryState.isSaving) return
         val cleanTitle = title.trim().trimStart('#', ' ').trim()
         if (cleanTitle.isEmpty()) return
-        val block = if (body.isBlank()) "## $cleanTitle" else "## $cleanTitle\n${body.trim()}"
+        val headingPrefix = original?.let { entry ->
+            entry.content.lineSequence().firstOrNull()
+                ?.trimStart()
+                ?.takeWhile { it == '#' }
+                ?.takeIf { it.isNotEmpty() }
+        } ?: "##"
+        val block = if (body.isBlank()) "$headingPrefix $cleanTitle" else "$headingPrefix $cleanTitle\n${body.trim()}"
         memoryState = memoryState.copy(isSaving = true, notice = null)
         scope.launch(Dispatchers.IO) {
             runCatching {
@@ -210,13 +216,16 @@ internal class AgentMemoryStore(
     }
 
     private fun applySnapshot(snapshot: io.github.mangi.eta.data.repository.AgentMemorySnapshot, notice: String) {
+        // era: 整篇编辑里有未保存内容时不清掉草稿，避免条目操作把用户正在改的东西冲掉。
+        val keepDraft = memoryState.hasUnsavedChanges && memoryState.draft != snapshot.content
+        val nextDraft = if (keepDraft) memoryState.draft else snapshot.content
         memoryState = memoryState.copy(
             isSaving = false,
-            draft = snapshot.content,
+            draft = nextDraft,
             savedContent = snapshot.content,
-            draftBytes = snapshot.byteSize,
-            entries = parseMemoryEntries(snapshot.content),
-            notice = notice,
+            draftBytes = nextDraft.toByteArray(Charsets.UTF_8).size,
+            entries = parseMemoryEntries(nextDraft),
+            notice = if (keepDraft) appContext.getString(R.string.memory_entry_keep_draft) else notice,
         )
     }
 

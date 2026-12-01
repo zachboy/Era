@@ -1,5 +1,6 @@
 package io.github.mangi.eta.agent.memory
 
+import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.data.repository.AgentMemorySnapshot
 
 /**
@@ -17,6 +18,7 @@ internal object ConversationMemoryPins {
     private class Pin(
         val context: AgentMemoryContext,
         val contextWindow: Int?,
+        val mode: String,
         var knownRevision: String,
     )
 
@@ -28,14 +30,21 @@ internal object ConversationMemoryPins {
 
     @Synchronized
     fun contextFor(conversationId: String?, snapshot: AgentMemorySnapshot, contextWindow: Int?): AgentMemoryContext {
+        // era: 注入档位参与缓存判断，切换开关后下一条消息立即生效。
+        val mode = Prefs.memoryInjectMode()
         if (conversationId != null) {
             val pin = pins[conversationId]
-            if (pin != null && pin.knownRevision == snapshot.revision && pin.contextWindow == contextWindow) {
+            if (
+                pin != null &&
+                pin.knownRevision == snapshot.revision &&
+                pin.contextWindow == contextWindow &&
+                pin.mode == mode
+            ) {
                 return pin.context
             }
         }
-        val context = AgentMemoryContextBuilder.build(snapshot, contextWindow)
-        if (conversationId != null) pins[conversationId] = Pin(context, contextWindow, snapshot.revision)
+        val context = AgentMemoryContextBuilder.build(snapshot, contextWindow, mode)
+        if (conversationId != null) pins[conversationId] = Pin(context, contextWindow, mode, snapshot.revision)
         return context
     }
 

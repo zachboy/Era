@@ -319,6 +319,10 @@ private fun MemorySettingsGroup(
             "core" -> 2
             else -> 1
         }
+        BasicComponent(
+            title = stringResource(R.string.ui_core_memory_injection_budget_48b5d5),
+            summary = stringResource(R.string.memory_budget_summary, formatNumber(state.coreBudgetChars)),
+        )
         GlassDropdownPreference(
             title = stringResource(R.string.memory_inject_mode),
             items = modeLabels,

@@ -103,11 +103,15 @@ internal fun PromptPresetsScreen(
         PromptPresetStore.decode(bytes).fold(
             onSuccess = { preset ->
                 scope.launch {
+                    val replaced = PromptPresetStore.custom().any { it.name == preset.name }
                     PromptPresetStore.upsert(preset)
                     PromptPresetStore.apply(preset)
                     Toast.makeText(
                         context,
-                        context.getString(R.string.prompt_preset_imported, preset.name),
+                        context.getString(
+                            if (replaced) R.string.prompt_preset_imported_replaced else R.string.prompt_preset_imported,
+                            preset.name,
+                        ),
                         Toast.LENGTH_SHORT,
                     ).show()
                 }

@@ -683,8 +683,13 @@ private fun ConversationHistoryRow(
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        showActionMenu = true
+                        // era: 批量模式下长按等于勾选，不弹单条菜单。
+                        if (batchMode) {
+                            onToggleCheck()
+                        } else {
+                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                            showActionMenu = true
+                        }
                     },
                 )
                 .padding(

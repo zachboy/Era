@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
@@ -209,12 +210,12 @@ internal fun PromptEffectiveScreen(
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
             ) {
-                ArrowPreference(
+                BasicComponent(
                     title = stringResource(R.string.prompt_effective_model),
                     summary = modelName.ifBlank { "—" },
                     onClick = {},
                 )
-                ArrowPreference(
+                BasicComponent(
                     title = stringResource(R.string.prompt_effective_chars, totalChars),
                     summary = stringResource(R.string.prompt_effective_sections, sections.size),
                     onClick = {},

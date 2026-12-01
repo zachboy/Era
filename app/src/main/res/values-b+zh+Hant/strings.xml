@@ -1612,4 +1612,7 @@
   <string name="memory_entry_delete">刪除此條</string>
   <string name="memory_entry_deleted">已刪除該條目</string>
   <string name="memory_entry_conflict">記憶已被其他位置改動，請重新整理後再試。</string>
+  <string name="memory_entry_keep_draft">條目已儲存；整篇編輯裡未儲存的內容已保留。</string>
+  <string name="prompt_preset_name_exists">已存在同名預設</string>
+  <string name="prompt_preset_imported_replaced">已覆蓋同名預設並套用「%1$s」</string>
 </resources>
