@@ -11,6 +11,11 @@ import io.github.mangi.eta.agent.model.provider.AgentModelClient
 
 /** 组装每次 run 的系统约束、历史与当前用户输入。 */
 internal object AgentPromptBuilder {
+    /** era: 工具集为空时追加的硬约束（由 AgentModelClient 按实际工具数量插入）。 */
+    const val NO_TOOL_CONSTRAINT =
+        "本次对话没有任何可用工具：不要输出任何工具调用标记（例如 <||DSML||、<tool_call:、<arg_key:），" +
+            "也不要假装已经执行了操作；需要执行时直接说明你做不到，并给出用户自己操作的步骤。"
+
     fun buildInitialMessages(
         config: AgentModelClient.ModelConfig,
         prompt: String,
@@ -184,17 +189,6 @@ internal object AgentPromptBuilder {
             )
         }
         roleplayContext?.personaMessage()?.let(messages::put)
-        if (config.presetAllowedTools != null &&
-            config.presetAllowedTools.isEmpty() &&
-            !config.presetIncludeDynamicTools
-        ) {
-            messages.put(
-                systemMessage(
-                    "本次对话没有任何可用工具：不要输出任何工具调用标记（例如 <||DSML||、<tool_call:、<arg_key:），" +
-                        "也不要假装已经执行了操作；需要执行时直接说明你做不到，并给出用户自己操作的步骤。",
-                ),
-            )
-        }
         if (config.presetInstruction.isNotBlank()) {
             messages.put(
                 systemMessage(

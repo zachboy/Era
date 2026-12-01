@@ -197,6 +197,14 @@ internal object AgentModelClient {
             return toolFilter?.invoke(presetFiltered) ?: presetFiltered
         }
         val tools = toolsFor(initialCapabilities)
+        if (tools.length() == 0 && !rewriteReply) {
+            messages.put(
+                0,
+                JSONObject()
+                    .put("role", "system")
+                    .put("content", AgentPromptBuilder.NO_TOOL_CONSTRAINT),
+            )
+        }
         onEvent(
             AgentEvent.RunStarted(
                 initialImages = images.size,

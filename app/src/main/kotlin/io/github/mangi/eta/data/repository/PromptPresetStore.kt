@@ -152,15 +152,18 @@ internal object PromptPresetStore {
         val json = JSONObject(text)
         val name = json.optString("name").trim()
         if (name.isEmpty()) return@runCatching null
+        val rawTools = when {
+            json.has("allowed_tools") -> json.opt("allowed_tools")
+            json.has("allowedTools") -> json.opt("allowedTools")
+            else -> null
+        }
         val tools = when {
-            !json.has("allowed_tools") && !json.has("allowedTools") -> null
-            else -> {
-                val array = json.optJSONArray("allowed_tools") ?: json.optJSONArray("allowedTools")
-                val list = array?.let { items ->
-                    (0 until items.length()).mapNotNull { items.optString(it).takeIf { name -> name.isNotBlank() } }
-                }.orEmpty()
-                list.distinct().take(300)
-            }
+            rawTools == null || rawTools === JSONObject.NULL -> null
+            rawTools is JSONArray -> (0 until rawTools.length())
+                .mapNotNull { index -> rawTools.optString(index).takeIf { it.isNotBlank() } }
+                .distinct()
+                .take(300)
+            else -> null
         }
         PromptPreset(
             name = name.take(PromptPreset.MAX_NAME_CHARS),

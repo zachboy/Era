@@ -259,7 +259,11 @@ internal object AgentConversationCodec {
     ): AgentModelClient.ConversationMessage =
         message.copy(
             role = message.role,
-            content = message.content,
+            content = if (message.role == "assistant") {
+                AgentToolCallMarkupCleaner.clean(message.content)
+            } else {
+                message.content
+            },
             contentJson = sanitizeContentJson(message.contentJson),
             toolCallId = message.toolCallId,
             reasoningContent = message.reasoningContent,

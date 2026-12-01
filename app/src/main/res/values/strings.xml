@@ -1667,8 +1667,6 @@
   <string name="prompt_preset_tools_count">Allowlist %1$d</string>
   <string name="prompt_preset_empty_custom">No custom presets yet. Create one from the current configuration.</string>
   <string name="prompt_preset_footer_hint">Applying a preset rewrites the appended instruction and the visible tool set. The prompt cache of the current conversation is rebuilt once.</string>
-  <string name="prompt_preset_apply_title">Apply preset</string>
-  <string name="prompt_preset_apply_summary">Apply “%1$s”? It rewrites the appended instruction and the tool range, and rebuilds the prompt cache of this conversation.</string>
   <string name="prompt_preset_apply">Apply</string>
   <string name="prompt_preset_applied">Applied “%1$s”</string>
   <string name="prompt_preset_reset">Restore system default</string>

@@ -87,6 +87,9 @@ internal fun PromptPresetEditorScreen(
                 cleanName
             }
             scope.launch {
+                if (!presetName.isNullOrBlank() && presetName != finalName) {
+                    PromptPresetStore.remove(presetName)
+                }
                 PromptPresetStore.upsert(
                     PromptPreset(
                         name = finalName,

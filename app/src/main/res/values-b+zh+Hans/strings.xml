@@ -1647,8 +1647,6 @@
   <string name="prompt_preset_tools_count">白名单 %1$d 个</string>
   <string name="prompt_preset_empty_custom">还没有自定义预设，可以从当前配置新建一份。</string>
   <string name="prompt_preset_footer_hint">套用预设会改写追加指令与可见工具范围，当前会话的提示缓存会重建一次。</string>
-  <string name="prompt_preset_apply_title">套用预设</string>
-  <string name="prompt_preset_apply_summary">要套用「%1$s」吗？会改写追加指令与工具范围，并重建当前会话的提示缓存。</string>
   <string name="prompt_preset_apply">套用</string>
   <string name="prompt_preset_applied">已套用「%1$s」</string>
   <string name="prompt_preset_reset">恢复系统默认</string>
