@@ -252,3 +252,5 @@
 - era.41 新增 AgentToolCallMarkupCleaner：工具集为空时拦截模型写出的伪工具调用标记（DSML / tool_calls / tool_call / arg_key 等），并替换为一句说明；同时在无工具时向系统提示追加强约束。
 
 - era.42 新增「当前生效提示词」重算页（PromptEffective）：分段展示 system 消息与字数、工具数与 schema 体积，支持复制全部与导出 JSON；入口在预设页底部。
+
+- era.43 自检 P1 修复：AgentBuiltinToolNames 补全到 113 项（白名单不再漏设备/日程工具）；SubagentExecutor 增加预设守卫并接收主 run 白名单；RuntimeConfigRepository 二级模型配置继承预设三件套；通知小图标 ic_notification 换回 3.4.4 的 Era 版。

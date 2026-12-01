@@ -24,6 +24,8 @@ internal class SubagentExecutor(
     private val configProvider: () -> AgentModelClient.ModelConfig,
     private val capabilitiesProvider: () -> AgentToolCapabilities,
     private val baseToolExecutor: AgentModelClient.ToolExecutor,
+    private val presetAllowedTools: List<String>? = null,
+    private val presetIncludeDynamicTools: Boolean = false,
     private val skillContext: SkillContext,
     private val memoryContext: AgentMemoryContext,
     private val mcpTools: JSONArray,
@@ -149,6 +151,19 @@ internal class SubagentExecutor(
                             "message",
                             "当前 Subagent (${profile.name}) 不允许调用工具 ${subCall.name}",
                         )
+                        .toString(),
+                )
+            } else if (!io.github.mangi.eta.agent.model.catalog.PromptPresetToolPolicy.allows(
+                    subCall.name,
+                    presetAllowedTools,
+                    presetIncludeDynamicTools,
+                )
+            ) {
+                AgentModelClient.ToolResult(
+                    content = JSONObject()
+                        .put("ok", false)
+                        .put("code", "TOOL_NOT_IN_PRESET")
+                        .put("message", "工具 ${subCall.name} 不在当前预设的工具范围内，本次未执行")
                         .toString(),
                 )
             } else {

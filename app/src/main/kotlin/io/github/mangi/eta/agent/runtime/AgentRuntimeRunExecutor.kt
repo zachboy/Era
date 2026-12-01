@@ -317,6 +317,8 @@ internal class AgentRuntimeRunExecutor(
                 },
                 capabilitiesProvider = { AgentToolCapabilities.capture(appContext) },
                 baseToolExecutor = routingExecutor,
+                presetAllowedTools = request.config.presetAllowedTools,
+                presetIncludeDynamicTools = request.config.presetIncludeDynamicTools,
                 skillContext = skillContext,
                 memoryContext = memoryContext,
                 mcpTools = mcpTools,

@@ -209,6 +209,9 @@ internal object RuntimeConfigRepository {
             reasoningEffort = effort,
             autoCompactionEnabled = primaryConfig.autoCompactionEnabled,
             supportsSearchSuggestions = false,
+            presetInstruction = primaryConfig.presetInstruction,
+            presetAllowedTools = primaryConfig.presetAllowedTools,
+            presetIncludeDynamicTools = primaryConfig.presetIncludeDynamicTools,
         )
     }
 
