@@ -52,12 +52,15 @@ internal class AgentLoop(
     private val onTranscript: (List<AgentModelClient.ConversationMessage>) -> Unit = {},
     private val purpose: ProviderRequestPurpose = ProviderRequestPurpose.CHAT,
     private val roleplayContext: RoleplayRunContext? = null,
+    private val maxRounds: Int = Int.MAX_VALUE,
+    private val outputTokenBudget: Int = Int.MAX_VALUE,
     initialSupplementIndex: Int = 0,
 ) {
     data class Result(
         val content: String,
         val reasoningContent: String,
         val sensitiveToolCallIds: Set<String>,
+        val stopReason: String = "",
     )
 
     private data class ToolOutcome(
@@ -136,6 +139,9 @@ internal class AgentLoop(
 
     fun run(): Result {
         var round = 1
+        var totalOutputTokens = 0
+        var lastToolSignature: String? = null
+        var repeatedRounds = 0
 
         while (true) {
             runController.throwIfCancelled()
@@ -293,6 +299,34 @@ internal class AgentLoop(
                 onEvent(AgentEvent.UsageReceived(round = round, usage = accumulatedUsage))
             }
 
+            // era: 子任务预算与无进展保护；主对话默认不触发（两项预算为 MAX_VALUE）。
+            if (outputTokenBudget < Int.MAX_VALUE || maxRounds < Int.MAX_VALUE) {
+                totalOutputTokens += roundUsage?.outputTokens ?: 0
+                val signature = toolCalls
+                    .takeIf { it.isNotEmpty() }
+                    ?.joinToString("|") { call -> "${call.name}:${call.argumentsJson}" }
+                repeatedRounds = if (signature != null && signature == lastToolSignature) {
+                    repeatedRounds + 1
+                } else {
+                    0
+                }
+                lastToolSignature = signature
+                val stopReason = when {
+                    totalOutputTokens >= outputTokenBudget -> "TOKEN_BUDGET"
+                    repeatedRounds >= 1 -> "NO_PROGRESS"
+                    round >= maxRounds -> "MAX_ROUNDS"
+                    else -> ""
+                }
+                if (stopReason.isNotEmpty()) {
+                    publishTranscript()
+                    return Result(
+                        content = assistantMessage.optString("content").trim(),
+                        reasoningContent = reasoningSnapshot(),
+                        sensitiveToolCallIds = sensitiveToolCallIds.toSet(),
+                        stopReason = stopReason,
+                    )
+                }
+            }
             if (toolCalls.isNotEmpty()) {
                 val outcomes = executeToolBatch(round, toolCalls, providerResponse.stopReason)
                 outcomes.forEach { outcome ->

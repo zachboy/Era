@@ -129,7 +129,9 @@ internal object AgentModelClient {
         toolFilter: ((JSONArray) -> JSONArray)? = null,
         onContextSnapshot: (AgentContextSnapshot) -> Unit = {},
         onTranscript: (List<ConversationMessage>) -> Unit = {},
-        onEvent: (AgentEvent) -> Unit = {}
+        maxRounds: Int = Int.MAX_VALUE,
+        outputTokenBudget: Int = Int.MAX_VALUE,
+        onEvent: (AgentEvent) -> Unit = {},
     ): ModelResponse.Text {
         config.validate()
         val initialCapabilities = capabilitiesProvider()
@@ -277,6 +279,8 @@ internal object AgentModelClient {
             roleplayContext = roleplayContext,
             initialSupplementIndex = initialSupplementIndex,
             toolsForRound = ::toolsForRound,
+            maxRounds = maxRounds,
+            outputTokenBudget = outputTokenBudget,
         )
         val result = try {
             if (compactOnly) loop.compactOnly() else loop.run()
@@ -294,6 +298,7 @@ internal object AgentModelClient {
         }
         return ModelResponse.Text(
             content = AgentToolCallMarkupCleaner.clean(result.content),
+            stopReason = result.stopReason,
             contextSnapshot = if (rewriteReply) null else loop.contextSnapshot(),
             reasoningContent = result.reasoningContent,
             transcript = AgentConversationCodec.transcript(
@@ -488,6 +493,7 @@ internal object AgentModelClient {
             val reasoningContent: String = "",
             val transcript: List<ConversationMessage> = emptyList(),
             val contextSnapshot: AgentContextSnapshot? = null,
+            val stopReason: String = "",
         ) : ModelResponse
     }
 

@@ -196,6 +196,8 @@ internal class SubagentExecutor(
                     val force = tracker.onChildEvent(childEvent)
                     publishSnapshot(force = force)
                 },
+                maxRounds = SUBAGENT_MAX_ROUNDS,
+                outputTokenBudget = SUBAGENT_OUTPUT_TOKEN_BUDGET,
             )
             val updatedHistory = priorHistory +
                 AgentModelClient.buildUserHistoryMessage(prompt, emptyList()) +
@@ -214,6 +216,7 @@ internal class SubagentExecutor(
                     .put("status", SubagentActivitySnapshot.STATUS_COMPLETED)
                     .put("tool_calls", tracker.toolCount())
                     .put("summary", response.content)
+                    .put("stop_reason", response.stopReason)
                     .put(
                         "resume_hint",
                         "如需在此 Subagent 已有上下文基础上继续追问或深挖，可调用 subagent(resume=\"$subagentId\", prompt=\"...\", description=\"...\")。",
@@ -686,6 +689,9 @@ internal class SubagentExecutor(
     }
 
     companion object {
+        /** era: 子任务预算——输出 token 上限与轮数兜底，避免跑偏任务无上限消耗。 */
+        private const val SUBAGENT_OUTPUT_TOKEN_BUDGET = 8_000
+        private const val SUBAGENT_MAX_ROUNDS = 24
         private const val PROGRESS_THROTTLE_NANOS = 200_000_000L
         private const val MAX_SNAPSHOT_PROMPT_CHARS = 4_000
         private const val MAX_STEP_DETAIL_CHARS = 2_000
