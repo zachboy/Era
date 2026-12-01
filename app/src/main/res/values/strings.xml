@@ -1727,4 +1727,12 @@
   <string name="memory_inject_off">Off (inject nothing)</string>
   <string name="memory_inject_index">Index only (recommended)</string>
   <string name="memory_inject_core">Core + index</string>
+  <string name="memory_entry_new">New entry</string>
+  <string name="memory_entry_edit">Edit entry</string>
+  <string name="memory_entry_title_label">Title</string>
+  <string name="memory_entry_body_label">Content</string>
+  <string name="memory_entry_save">Save</string>
+  <string name="memory_entry_delete">Delete entry</string>
+  <string name="memory_entry_deleted">Entry deleted</string>
+  <string name="memory_entry_conflict">Memory changed elsewhere; refresh and try again.</string>
 </resources>

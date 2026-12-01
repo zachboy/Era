@@ -8,7 +8,9 @@ import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.memory.AgentMemoryContextBuilder
 import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.safeLogType
+import io.github.mangi.eta.data.repository.AgentMemoryMutation
 import io.github.mangi.eta.data.repository.AgentMemoryRepository
+import io.github.mangi.eta.data.repository.AgentMemoryWriteResult
 import io.github.mangi.eta.data.repository.RuntimeConfigRepository
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.ui.model.AgentMemoryUiState
@@ -108,6 +110,114 @@ internal class AgentMemoryStore(
                     },
                 )
         }
+    }
+
+    fun saveEntry(original: MemoryEntryUi?, title: String, body: String) {
+        if (memoryState.isSaving) return
+        val cleanTitle = title.trim().trimStart('#', ' ').trim()
+        if (cleanTitle.isEmpty()) return
+        val block = if (body.isBlank()) "## $cleanTitle" else "## $cleanTitle\n${body.trim()}"
+        memoryState = memoryState.copy(isSaving = true, notice = null)
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val revision = AgentMemoryRepository.snapshot().revision
+                val mutation = if (original == null) {
+                    AgentMemoryMutation.Append(
+                        revision = revision,
+                        content = if (memoryState.draft.isBlank()) block else "\n$block",
+                    )
+                } else {
+                    AgentMemoryMutation.ReplaceRange(
+                        revision = revision,
+                        startLine = original.startLine,
+                        endLine = original.endLine,
+                        content = block,
+                    )
+                }
+                AgentMemoryRepository.mutate(mutation)
+            }.fold(
+                onSuccess = { result ->
+                    when (result) {
+                        is AgentMemoryWriteResult.Success -> withContext(Dispatchers.Main) {
+                            applySnapshot(
+                                result.snapshot,
+                                appContext.getString(R.string.state_ui_memory_saved_a2c61c),
+                            )
+                        }
+                        is AgentMemoryWriteResult.Conflict -> withContext(Dispatchers.Main) {
+                            memoryState = memoryState.copy(
+                                isSaving = false,
+                                notice = appContext.getString(R.string.memory_entry_conflict),
+                            )
+                        }
+                    }
+                },
+                onFailure = { throwable ->
+                    withContext(Dispatchers.Main) {
+                        memoryState = memoryState.copy(
+                            isSaving = false,
+                            notice = throwable.message
+                                ?: appContext.getString(R.string.state_ui_memory_save_failed_1f501e),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun deleteEntry(entry: MemoryEntryUi) {
+        if (memoryState.isSaving) return
+        memoryState = memoryState.copy(isSaving = true, notice = null)
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val revision = AgentMemoryRepository.snapshot().revision
+                AgentMemoryRepository.mutate(
+                    AgentMemoryMutation.ReplaceRange(
+                        revision = revision,
+                        startLine = entry.startLine,
+                        endLine = entry.endLine,
+                        content = "",
+                    ),
+                )
+            }.fold(
+                onSuccess = { result ->
+                    when (result) {
+                        is AgentMemoryWriteResult.Success -> withContext(Dispatchers.Main) {
+                            applySnapshot(
+                                result.snapshot,
+                                appContext.getString(R.string.memory_entry_deleted),
+                            )
+                        }
+                        is AgentMemoryWriteResult.Conflict -> withContext(Dispatchers.Main) {
+                            memoryState = memoryState.copy(
+                                isSaving = false,
+                                notice = appContext.getString(R.string.memory_entry_conflict),
+                            )
+                        }
+                    }
+                },
+                onFailure = { throwable ->
+                    withContext(Dispatchers.Main) {
+                        memoryState = memoryState.copy(
+                            isSaving = false,
+                            notice = throwable.message
+                                ?: appContext.getString(R.string.state_ui_memory_save_failed_1f501e),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun applySnapshot(snapshot: io.github.mangi.eta.data.repository.AgentMemorySnapshot, notice: String) {
+        memoryState = memoryState.copy(
+            isSaving = false,
+            draft = snapshot.content,
+            savedContent = snapshot.content,
+            draftBytes = snapshot.byteSize,
+            entries = parseMemoryEntries(snapshot.content),
+            notice = notice,
+        )
     }
 
     fun saveMemory() {

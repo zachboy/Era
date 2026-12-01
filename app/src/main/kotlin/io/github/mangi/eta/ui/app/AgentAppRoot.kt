@@ -867,6 +867,12 @@ fun AgentAppRoot(
                                     AgentMemoryAction.Clear -> memory.clearMemory()
                                     AgentMemoryAction.DismissNotice -> memory.dismissMemoryNotice()
                                     is AgentMemoryAction.InjectModeChanged -> memory.setInjectMode(action.mode)
+                                    is AgentMemoryAction.SaveEntry -> memory.saveEntry(
+                                        original = action.original,
+                                        title = action.title,
+                                        body = action.body,
+                                    )
+                                    is AgentMemoryAction.DeleteEntry -> memory.deleteEntry(action.entry)
                                 }
                             },
                         )

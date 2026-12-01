@@ -1604,4 +1604,12 @@
   <string name="memory_inject_off">關閉（不注入）</string>
   <string name="memory_inject_index">僅索引（推薦）</string>
   <string name="memory_inject_core">核心 + 索引</string>
+  <string name="memory_entry_new">新建條目</string>
+  <string name="memory_entry_edit">編輯條目</string>
+  <string name="memory_entry_title_label">標題</string>
+  <string name="memory_entry_body_label">正文</string>
+  <string name="memory_entry_save">儲存</string>
+  <string name="memory_entry_delete">刪除此條</string>
+  <string name="memory_entry_deleted">已刪除該條目</string>
+  <string name="memory_entry_conflict">記憶已被其他位置改動，請重新整理後再試。</string>
 </resources>

@@ -60,6 +60,7 @@ import io.github.mangi.eta.ui.markdown.LazyStaticMarkdown
 import io.github.mangi.eta.ui.markdown.MarkdownTone
 import io.github.mangi.eta.ui.model.AgentMemoryAction
 import io.github.mangi.eta.ui.model.AgentMemoryUiState
+import io.github.mangi.eta.ui.components.SettingsTextField
 import io.github.mangi.eta.ui.model.MemoryEntryUi
 import java.text.NumberFormat
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -89,7 +90,22 @@ internal fun AgentMemoryScreen(
     onAction: (AgentMemoryAction) -> Unit,
 ) {
     var showClearDialog by remember { mutableStateOf(false) }
-    var previewEntry by remember { mutableStateOf<MemoryEntryUi?>(null) }
+    var editingEntry by remember { mutableStateOf<MemoryEntryUi?>(null) }
+    var showEntryEditor by remember { mutableStateOf(false) }
+    var entryTitle by remember { mutableStateOf("") }
+    var entryBody by remember { mutableStateOf("") }
+    val openEntryEditor: (MemoryEntryUi?) -> Unit = { entry ->
+        editingEntry = entry
+        if (entry == null) {
+            entryTitle = ""
+            entryBody = ""
+        } else {
+            entryTitle = entry.title
+            val lines = entry.content.split('\n')
+            entryBody = if (lines.size > 1) lines.drop(1).joinToString("\n").trimStart('\n') else ""
+        }
+        showEntryEditor = true
+    }
     var retainedNotice by remember { mutableStateOf(state.notice) }
     if (state.notice != null) retainedNotice = state.notice
     var mode by rememberSaveable {
@@ -140,20 +156,66 @@ internal fun AgentMemoryScreen(
                 )
             }
 
-            val activeEntry = previewEntry
             GlassDialog(
-                show = activeEntry != null,
+                show = showEntryEditor,
                 backdrop = overlayBackdrop,
-                title = activeEntry?.title,
-                onDismissRequest = { previewEntry = null },
+                title = stringResource(
+                    if (editingEntry == null) R.string.memory_entry_new else R.string.memory_entry_edit,
+                ),
+                onDismissRequest = { showEntryEditor = false },
             ) {
-                Text(
-                    text = activeEntry?.content.orEmpty(),
-                    style = MiuixTheme.textStyles.footnote1,
-                    modifier = Modifier
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                )
+                Column {
+                    SettingsTextField(
+                        label = stringResource(R.string.memory_entry_title_label),
+                        value = entryTitle,
+                        onChange = { entryTitle = it },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    SettingsTextField(
+                        label = stringResource(R.string.memory_entry_body_label),
+                        value = entryBody,
+                        singleLine = false,
+                        inputTransformation = null,
+                        onChange = { entryBody = it },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        editingEntry?.let { entry ->
+                            GlassDialogButton(
+                                onClick = {
+                                    onAction(AgentMemoryAction.DeleteEntry(entry))
+                                    showEntryEditor = false
+                                },
+                                role = GlassDialogButtonRole.Destructive,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.memory_entry_delete),
+                                    style = MiuixTheme.textStyles.button,
+                                )
+                            }
+                        }
+                        GlassDialogButton(
+                            onClick = {
+                                onAction(
+                                    AgentMemoryAction.SaveEntry(
+                                        original = editingEntry,
+                                        title = entryTitle,
+                                        body = entryBody,
+                                    ),
+                                )
+                                showEntryEditor = false
+                            },
+                            role = GlassDialogButtonRole.Primary,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.memory_entry_save),
+                                style = MiuixTheme.textStyles.button,
+                            )
+                        }
+                    }
+                }
             }
 
             val activeNotice = state.notice ?: retainedNotice
@@ -197,7 +259,8 @@ internal fun AgentMemoryScreen(
             }
             MemoryEntriesCard(
                 entries = state.entries,
-                onPreview = { entry -> previewEntry = entry },
+                onPreview = { entry -> openEntryEditor(entry) },
+                onCreate = { openEntryEditor(null) },
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
@@ -281,6 +344,7 @@ private fun MemorySettingsGroup(
 private fun MemoryEntriesCard(
     entries: List<MemoryEntryUi>,
     onPreview: (MemoryEntryUi) -> Unit,
+    onCreate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(modifier = modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
@@ -329,6 +393,19 @@ private fun MemoryEntriesCard(
                     }
                 }
             }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onCreate)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.memory_entry_new),
+                style = MiuixTheme.textStyles.body2,
+                color = MiuixTheme.colorScheme.primary,
+            )
         }
     }
 }
