@@ -258,3 +258,5 @@
 - era.44 自检 P2（预设相关）：导入 allowed_tools:null 视为不限制；伪调用标记清洗同步到 transcript；空工具硬约束改为按实际工具数量插入；预设改名保存时删除旧条目；删除两条死字符串。
 
 - era.45 自检 P2（侧栏交互）：残留分类的会话按未归类显示；分类内会话菜单新增「移出分类」；批量删除加二次确认。分支继承分类与用户消息分叉因数据源限制暂未做。
+
+- era.46 自检 P3 收尾：execution_service\/root_capabilities 三语与设备工具提示里的 Eta 改 Era；删除死代码 ConversationPaneIcons（BrandEta）；预设当前配置卡改为无箭头 BasicComponent。

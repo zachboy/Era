@@ -32,6 +32,7 @@ import io.github.mangi.eta.ui.components.FooterHint
 import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
@@ -277,7 +278,7 @@ internal fun PromptPresetsScreen(
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
             ) {
-                ArrowPreference(
+                BasicComponent(
                     title = if (active.isDefault) defaultLabel else active.name,
                     summary = if (active.usesAllTools) {
                         toolsAllLabel
