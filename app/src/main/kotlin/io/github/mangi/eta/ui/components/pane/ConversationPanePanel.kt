@@ -86,6 +86,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.glass.BookOutline
 import top.yukonga.miuix.kmp.icon.glass.ChevronForward
 import top.yukonga.miuix.kmp.icon.glass.ClockOutline
+import top.yukonga.miuix.kmp.icon.glass.Close
 import top.yukonga.miuix.kmp.icon.glass.Contacts
 import top.yukonga.miuix.kmp.icon.glass.Delete
 import top.yukonga.miuix.kmp.icon.glass.Download
@@ -146,6 +147,7 @@ internal fun ConversationPanePanel(
     onCategoryDelete: (CategoryUi) -> Unit = {},
     onSetActiveCategory: (String?) -> Unit = {},
     onMoveToCategory: (String) -> Unit = {},
+    onRemoveFromCategory: (String) -> Unit = {},
     onSetBatchMode: (Boolean) -> Unit = {},
     onToggleBatchSelection: (String) -> Unit = {},
     onDeleteBatch: () -> Unit = {},
@@ -168,10 +170,12 @@ internal fun ConversationPanePanel(
     // era: 分类 / 批量 / 排序全部读 state，不另起本地状态源（避免双状态）。
     val batchMode = state.batchMode && !isSearching
     // era: 「聊天」只列未归类；搜索与批量覆盖全部会话（照抄 v344）。
+    // era: 分类被删除后残留 categoryId 的会话按未归类显示，避免变成看不见的孤儿。
+    val knownCategoryIds = remember(state.categories) { state.categories.mapTo(mutableSetOf()) { it.id } }
     val visibleConversations = when {
         isSearching || batchMode -> state.conversations
         foldersTab -> emptyList()
-        else -> state.conversations.filter { it.categoryId == null }
+        else -> state.conversations.filter { it.categoryId == null || it.categoryId !in knownCategoryIds }
     }
     val sortedConversations = remember(visibleConversations, state.sortOrder) {
         if (state.sortOrder == 0) visibleConversations
@@ -344,6 +348,7 @@ internal fun ConversationPanePanel(
                                                 onExport = { onConversationExport(row.conversation) },
                                                 onDelete = { onConversationDelete(row.conversation) },
                                                 onMoveToCategory = { onMoveToCategory(row.conversation.id) },
+                                                onRemoveFromCategory = { onRemoveFromCategory(row.conversation.id) },
                                                 indent = true,
                                             )
                                         }
@@ -636,6 +641,7 @@ private fun ConversationHistoryRow(
     onExport: () -> Unit,
     onDelete: () -> Unit,
     onMoveToCategory: () -> Unit = {},
+    onRemoveFromCategory: (() -> Unit)? = null,
 ) {
     var showActionMenu by remember { mutableStateOf(false) }
     var rowBounds by remember { mutableStateOf(Rect.Zero) }
@@ -860,6 +866,7 @@ private fun ConversationHistoryRow(
         val exportText = stringResource(R.string.action_export)
         val deleteText = stringResource(R.string.action_delete)
         val moveToCategoryText = stringResource(R.string.ui_sidebar_move_to_category)
+        val removeFromCategoryText = stringResource(R.string.ui_sidebar_remove_from_category)
         val overlayBackdrop = currentGlassOverlayBackdrop() ?: backdrop
         val menuContent: @Composable ColumnScope.() -> Unit = {
             GlassPopupItem(
@@ -894,6 +901,16 @@ private fun ConversationHistoryRow(
                     onMoveToCategory()
                 },
             )
+            onRemoveFromCategory?.let { removeFromCategory ->
+                GlassPopupItem(
+                    text = removeFromCategoryText,
+                    icon = MiuixIcons.Glass.Close,
+                    onClick = {
+                        showActionMenu = false
+                        removeFromCategory()
+                    },
+                )
+            }
             HorizontalDivider(
                 modifier = Modifier.padding(
                     horizontal = GlassPopupDefaults.DividerPaddingHorizontal,

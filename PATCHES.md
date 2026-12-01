@@ -256,3 +256,5 @@
 - era.43 自检 P1 修复：AgentBuiltinToolNames 补全到 113 项（白名单不再漏设备/日程工具）；SubagentExecutor 增加预设守卫并接收主 run 白名单；RuntimeConfigRepository 二级模型配置继承预设三件套；通知小图标 ic_notification 换回 3.4.4 的 Era 版。
 
 - era.44 自检 P2（预设相关）：导入 allowed_tools:null 视为不限制；伪调用标记清洗同步到 transcript；空工具硬约束改为按实际工具数量插入；预设改名保存时删除旧条目；删除两条死字符串。
+
+- era.45 自检 P2（侧栏交互）：残留分类的会话按未归类显示；分类内会话菜单新增「移出分类」；批量删除加二次确认。分支继承分类与用户消息分叉因数据源限制暂未做。

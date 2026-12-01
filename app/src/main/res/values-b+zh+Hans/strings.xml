@@ -1697,4 +1697,7 @@
   <string name="prompt_effective_export">导出 JSON…</string>
   <string name="prompt_effective_exported">已导出</string>
   <string name="prompt_effective_note">按当前配置重新计算，不含当前会话的记忆与角色卡内容。</string>
+  <string name="ui_sidebar_remove_from_category">移出分类</string>
+  <string name="ui_sidebar_batch_delete_title">删除所选会话</string>
+  <string name="ui_sidebar_batch_delete_message">选中的会话会被删除，且无法恢复。</string>
 </resources>

@@ -1717,4 +1717,7 @@
   <string name="prompt_effective_export">Export JSON…</string>
   <string name="prompt_effective_exported">Exported</string>
   <string name="prompt_effective_note">Recomputed from the current configuration; conversation memory and character cards are not included.</string>
+  <string name="ui_sidebar_remove_from_category">Remove from category</string>
+  <string name="ui_sidebar_batch_delete_title">Delete selected chats</string>
+  <string name="ui_sidebar_batch_delete_message">The selected chats will be deleted and cannot be recovered.</string>
 </resources>

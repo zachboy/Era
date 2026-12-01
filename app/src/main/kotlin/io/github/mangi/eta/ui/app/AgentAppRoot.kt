@@ -212,6 +212,7 @@ fun AgentAppRoot(
     val openConversationNavigator = remember { { conversationNavigatorOpen = true } }
     var conversationRenameTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var conversationDeleteTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
+    var batchDeletePending by remember { mutableStateOf(false) }
     var conversationExportTarget by remember { mutableStateOf<ConversationSummaryUi?>(null) }
     var messageDeleteTarget by remember { mutableStateOf<MessageMutationTarget?>(null) }
     // era: 回滚确认目标
@@ -413,9 +414,10 @@ fun AgentAppRoot(
             onCategoryDelete = { cat -> categoryDeleteTarget = cat },
             onSetActiveCategory = { id -> agentState.setActiveCategory(id) },
             onMoveToCategory = { cid -> assignCategoryTarget = cid },
+            onRemoveFromCategory = { cid -> agentState.moveConversationToCategory(cid, null) },
             onSetBatchMode = { enabled -> agentState.setBatchMode(enabled) },
             onToggleBatchSelection = { id -> agentState.toggleBatchSelection(id) },
-            onDeleteBatch = { agentState.deleteSelectedConversations() },
+            onDeleteBatch = { batchDeletePending = true },
             onSetSortOrder = { order -> agentState.setSortOrder(order) },
             onEnterSearchView = { conversationPaneOpen = true },
             onMoveCategory = { id, up -> agentState.moveCategory(id, up) },
@@ -1084,6 +1086,25 @@ fun AgentAppRoot(
                     agentState.deleteConversation(conversation.id)
                 }
                 conversationDeleteTarget = null
+            },
+        )
+    }
+
+    // era: 批量删除确认（与单条删除同款弹窗，避免误触清空）
+    GlassDialog(
+        show = batchDeletePending,
+        backdrop = sceneBackdrop,
+        title = stringResource(R.string.ui_sidebar_batch_delete_title),
+        summary = stringResource(R.string.ui_sidebar_batch_delete_message),
+        onDismissRequest = { batchDeletePending = false },
+    ) {
+        DialogActions(
+            confirmText = stringResource(R.string.action_delete),
+            destructive = true,
+            onCancel = { batchDeletePending = false },
+            onConfirm = {
+                batchDeletePending = false
+                agentState.deleteSelectedConversations()
             },
         )
     }

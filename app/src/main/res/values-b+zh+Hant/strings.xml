@@ -1594,4 +1594,7 @@
   <string name="prompt_effective_export">匯出 JSON…</string>
   <string name="prompt_effective_exported">已匯出</string>
   <string name="prompt_effective_note">依目前設定重新計算，不含目前對話的記憶與角色卡內容。</string>
+  <string name="ui_sidebar_remove_from_category">移出分類</string>
+  <string name="ui_sidebar_batch_delete_title">刪除所選對話</string>
+  <string name="ui_sidebar_batch_delete_message">選取的對話會被刪除，且無法復原。</string>
 </resources>
