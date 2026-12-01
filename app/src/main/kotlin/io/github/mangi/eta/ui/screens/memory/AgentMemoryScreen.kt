@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -59,6 +60,7 @@ import io.github.mangi.eta.ui.markdown.LazyStaticMarkdown
 import io.github.mangi.eta.ui.markdown.MarkdownTone
 import io.github.mangi.eta.ui.model.AgentMemoryAction
 import io.github.mangi.eta.ui.model.AgentMemoryUiState
+import io.github.mangi.eta.ui.model.MemoryEntryUi
 import java.text.NumberFormat
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -69,6 +71,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
@@ -86,6 +89,7 @@ internal fun AgentMemoryScreen(
     onAction: (AgentMemoryAction) -> Unit,
 ) {
     var showClearDialog by remember { mutableStateOf(false) }
+    var previewEntry by remember { mutableStateOf<MemoryEntryUi?>(null) }
     var retainedNotice by remember { mutableStateOf(state.notice) }
     if (state.notice != null) retainedNotice = state.notice
     var mode by rememberSaveable {
@@ -136,6 +140,22 @@ internal fun AgentMemoryScreen(
                 )
             }
 
+            val activeEntry = previewEntry
+            GlassDialog(
+                show = activeEntry != null,
+                backdrop = overlayBackdrop,
+                title = activeEntry?.title,
+                onDismissRequest = { previewEntry = null },
+            ) {
+                Text(
+                    text = activeEntry?.content.orEmpty(),
+                    style = MiuixTheme.textStyles.footnote1,
+                    modifier = Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                )
+            }
+
             val activeNotice = state.notice ?: retainedNotice
             GlassDialog(
                 show = state.notice != null,
@@ -175,6 +195,13 @@ internal fun AgentMemoryScreen(
             ) {
                 MemorySettingsGroup(state = state, onAction = onAction)
             }
+            MemoryEntriesCard(
+                entries = state.entries,
+                onPreview = { entry -> previewEntry = entry },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 12.dp),
+            )
             MemoryDocumentCard(
                 state = state,
                 mode = currentMode,
@@ -212,9 +239,97 @@ private fun MemorySettingsGroup(
             onCheckedChange = { onAction(AgentMemoryAction.ToggleEnabled(it)) },
         )
         BasicComponent(
-            title = stringResource(R.string.ui_core_memory_injection_budget_48b5d5),
-            summary = stringResource(R.string.memory_budget_summary, formatNumber(state.coreBudgetChars)),
+            title = stringResource(
+                R.string.memory_entries_summary,
+                state.entries.size,
+                formatBytes(state.draftBytes),
+            ),
+            summary = stringResource(R.string.memory_entries_hint),
         )
+        val modeLabels = listOf(
+            stringResource(R.string.memory_inject_off),
+            stringResource(R.string.memory_inject_index),
+            stringResource(R.string.memory_inject_core),
+        )
+        val modeIndex = when (state.injectMode) {
+            "off" -> 0
+            "core" -> 2
+            else -> 1
+        }
+        GlassDropdownPreference(
+            title = stringResource(R.string.memory_inject_mode),
+            items = modeLabels,
+            selectedIndex = modeIndex,
+            backdrop = currentGlassOverlayBackdrop(),
+            enabled = !state.isLoading,
+            onSelectedIndexChange = { index ->
+                onAction(
+                    AgentMemoryAction.InjectModeChanged(
+                        when (index) {
+                            0 -> "off"
+                            2 -> "core"
+                            else -> "index"
+                        },
+                    ),
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun MemoryEntriesCard(
+    entries: List<MemoryEntryUi>,
+    onPreview: (MemoryEntryUi) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(modifier = modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 220.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (entries.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.memory_entries_empty),
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else {
+                entries.forEach { entry ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPreview(entry) }
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = entry.title,
+                                style = MiuixTheme.textStyles.body2,
+                            )
+                            if (entry.summary.isNotBlank()) {
+                                Text(
+                                    text = entry.summary,
+                                    style = MiuixTheme.textStyles.footnote2,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = formatBytes(entry.bytes),
+                            style = MiuixTheme.textStyles.footnote2,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

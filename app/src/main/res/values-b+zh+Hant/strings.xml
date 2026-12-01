@@ -1597,4 +1597,11 @@
   <string name="ui_sidebar_remove_from_category">移出分類</string>
   <string name="ui_sidebar_batch_delete_title">刪除所選對話</string>
   <string name="ui_sidebar_batch_delete_message">選取的對話會被刪除，且無法復原。</string>
+  <string name="memory_entries_summary">共 %1$d 條 · %2$s</string>
+  <string name="memory_entries_hint">每條記憶依標題獨立儲存，模型依標題取用</string>
+  <string name="memory_entries_empty">還沒有條目</string>
+  <string name="memory_inject_mode">自動注入</string>
+  <string name="memory_inject_off">關閉（不注入）</string>
+  <string name="memory_inject_index">僅索引（推薦）</string>
+  <string name="memory_inject_core">核心 + 索引</string>
 </resources>

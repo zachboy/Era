@@ -10,7 +10,10 @@ import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.safeLogType
 import io.github.mangi.eta.data.repository.AgentMemoryRepository
 import io.github.mangi.eta.data.repository.RuntimeConfigRepository
+import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.ui.model.AgentMemoryUiState
+import io.github.mangi.eta.ui.model.MemoryEntryUi
+import io.github.mangi.eta.ui.model.parseMemoryEntries
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -52,6 +55,8 @@ internal class AgentMemoryStore(
                             savedContent = snapshot.content,
                             draftBytes = nextBytes,
                             coreBudgetChars = coreBudget,
+                            entries = parseMemoryEntries(nextDraft),
+                            injectMode = Prefs.memoryInjectMode(),
                             notice = memoryState.notice,
                         )
                     }
@@ -77,6 +82,11 @@ internal class AgentMemoryStore(
             draftBytes = content.toByteArray(Charsets.UTF_8).size,
             notice = null,
         )
+    }
+
+    fun setInjectMode(mode: String) {
+        Prefs.setMemoryInjectMode(mode)
+        memoryState = memoryState.copy(injectMode = mode)
     }
 
     fun setMemoryEnabled(enabled: Boolean) {

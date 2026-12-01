@@ -1700,4 +1700,11 @@
   <string name="ui_sidebar_remove_from_category">移出分类</string>
   <string name="ui_sidebar_batch_delete_title">删除所选会话</string>
   <string name="ui_sidebar_batch_delete_message">选中的会话会被删除，且无法恢复。</string>
+  <string name="memory_entries_summary">共 %1$d 条 · %2$s</string>
+  <string name="memory_entries_hint">每条记忆按标题独立保存，模型按标题取用</string>
+  <string name="memory_entries_empty">还没有条目</string>
+  <string name="memory_inject_mode">自动注入</string>
+  <string name="memory_inject_off">关闭（不注入）</string>
+  <string name="memory_inject_index">仅索引（推荐）</string>
+  <string name="memory_inject_core">核心 + 索引</string>
 </resources>

@@ -78,4 +78,5 @@ sealed interface AgentMemoryAction {
     data object Save : AgentMemoryAction
     data object Clear : AgentMemoryAction
     data object DismissNotice : AgentMemoryAction
+    data class InjectModeChanged(val mode: String) : AgentMemoryAction
 }

@@ -1720,4 +1720,11 @@
   <string name="ui_sidebar_remove_from_category">Remove from category</string>
   <string name="ui_sidebar_batch_delete_title">Delete selected chats</string>
   <string name="ui_sidebar_batch_delete_message">The selected chats will be deleted and cannot be recovered.</string>
+  <string name="memory_entries_summary">%1$d entries · %2$s</string>
+  <string name="memory_entries_hint">Each entry is stored under its own heading; the model fetches one by title.</string>
+  <string name="memory_entries_empty">No entries yet.</string>
+  <string name="memory_inject_mode">Auto injection</string>
+  <string name="memory_inject_off">Off (inject nothing)</string>
+  <string name="memory_inject_index">Index only (recommended)</string>
+  <string name="memory_inject_core">Core + index</string>
 </resources>
